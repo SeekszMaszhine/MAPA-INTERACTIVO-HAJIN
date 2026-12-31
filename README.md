@@ -17,7 +17,7 @@ El mapa mezcla cuatro clases de datos:
 
 - **Visto en partida:** cuartos, puertas, escaleras, saqueo y orientación de los edificios recorridos. Lo punteado es inferido.
 - **Tomado de guías de jugadores:** el cuadrante de cada punto y el piso de las demás puertas.
-- **Medido con el minimapa:** tamaño y lugar de la comisaría de NuriGO, Korin Oil, Complejo Delta, la plaza y las calles principales de esa zona.
+- **Medido con el minimapa:** tamaño y lugar de los edificios y calles de Deadtown, y de la comisaría de NuriGO, Korin Oil, Complejo Delta, la plaza y las calles principales de esa zona.
 - **Aproximado:** las demás medidas y calles, todas las alturas y los edificios sin nombre. Son un esquema propio y no copian el mapa del juego.
 
 Recorridos hasta ahora: Centro de reeducación y su túnel al edificio de ladrillo, bomberos de Deadtown (falta el sótano), Complejo Delta, taller Korin Oil, comisaría de NuriGO y parte de la galería del centro comercial, a la que se llega desde la comisaría. El botón **Precisión** de la página lleva la cuenta al día, nivel por nivel, y da las fuentes.
