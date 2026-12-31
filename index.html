@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Mesa holográfica de Hajin</title>
-<meta name="claude:search" content="Mapa táctico interactivo en 3D, con aspecto de holograma de película, para planear una partida de DMZ en Hajin (Modern Warfare 4). Se gira, se acerca y se inclina; muestra zonas, puertas con llave, dónde aparecen esas llaves, sitios SAM y extracciones, abre 35 edificios por pisos para ver dónde está cada puerta, tiene vuelo libre y deja trazar y guardar rutas. El relieve y los edificios son un esquema propio, no el mapa del juego. Al enfocar un edificio, sus pisos se despliegan en el mismo mapa.">
 <meta name="description" content="Mapa 3D de aficionado, con aspecto de holograma, para planear rutas de DMZ en Hajin: zonas, puertas con llave por piso, sitios SAM y extracciones.">
 <meta property="og:title" content="Mesa holográfica de Hajin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -777,7 +776,7 @@ function add(s){const l=st.route[st.route.length-1];if(typeof s==='string'&&l===
 function route(){const L=legs(),n=st.route.length;keep();$('rName').textContent=st.name||(n?'Ruta sin guardar':'Ruta');
  $('stops').innerHTML=st.route.map((s,i)=>{const p=at(s),l=L[i-1];return `<li>${l?`<span class="leg">${l.dir?`${num(l.d)} cuadros al ${l.dir}`:'En el mismo lugar'}${l.wet?' · <span class="warn">cruza agua: busca puente o lancha</span>':''}</span>`:''}<span class="n">${i+1}</span><button class="nm" data-i="${i}">${esc(p.n)}<small>${esc(p.g)}${p.k?' · peligro '+DANGER[p.k].toLowerCase():''}</small></button><span class="mv"><button data-up="${i}" aria-label="Subir ${esc(p.n)}" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Bajar ${esc(p.n)}" ${i<n-1?'':'disabled'}>↓</button><button data-x="${i}" aria-label="Quitar ${esc(p.n)}">×</button></span></li>`}).join('');
  $('rSum').textContent=n<2?(n?'Agrega otra parada para ver el trazo.':'Todavía no hay paradas.'):`${n} paradas, ${num(L.reduce((a,l)=>a+l.d,0))} cuadros en línea recta.`;
- $('bFly').disabled=n<2;for(const b of ['bUndo','bCopy','bClear'])$(b).disabled=!n;if(n<2)fly=null;dirty=true;snap()}
+ $('bFly').disabled=n<2;for(const b of ['bUndo','bCopy','bClear'])$(b).disabled=!n;if(n<2)fly=null;dirty=true}
 $('stops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,r=st.route;if(d.i){const s=r[d.i];return typeof s==='string'?select(s):focus(s,3)}
  const i=+(d.up??d.dn??d.x);if(d.x)r.splice(i,1);else{const j=d.up?i-1:i+1;[r[i],r[j]]=[r[j],r[i]]}if(st.name.startsWith('Ejemplo'))st.name='';route()};
 $('bPlot').onclick=()=>{st.plot=!st.plot;$('bPlot').setAttribute('aria-pressed',st.plot);$('bPlot').textContent=st.plot?'Terminar trazo':'Trazar en el mapa';ov.classList.toggle('plot',st.plot);if(st.plot&&st.name.startsWith('Ejemplo')){st.route=[];st.name='';route()}hint()};
@@ -831,7 +830,6 @@ ov.ondblclick=e=>{if(bv||walk.on||st.plot)return;zoomAt(...xy(e),.4)};
 ov.onkeydown=e=>{if(walk.on||bv)return;const s=60,k={ArrowLeft:()=>shift(s,0),ArrowRight:()=>shift(-s,0),ArrowUp:()=>shift(0,s),ArrowDown:()=>shift(0,-s),'+':()=>$('bIn').click(),'=':()=>$('bIn').click(),'-':()=>$('bOut').click(),q:()=>go({ph:goal.ph,th:goal.th-.3}),e:()=>go({ph:goal.ph,th:goal.th+.3})}[e.key];if(k){e.preventDefault();k()}};
 
 /* ARRANQUE */
-const snap=()=>window.claude?.hot?.snapshot?.(()=>({route:st.route,name:st.name,on:st.on,pend:st.pend,tab:st.tab,sel:st.sel,goal:{...goal},nom:$('nom').value}));
 function start(d){d=d||{};const b=LS.get('borrador',null),src=d.route?d:b&&Array.isArray(b.route)?b:null;
  if(src){st.route=src.route.filter(okStop);st.name=String(src.name||'')}else{st.route=EX.slice();st.name='Ejemplo: capataz y armería de Cheongun'}
  if(d.on)Object.assign(st.on,d.on);st.pend=!!d.pend;st.sel=BY[d.sel]?d.sel:null;$('nom').value=d.nom||'';
@@ -842,7 +840,7 @@ function start(d){d=d||{};const b=LS.get('borrador',null),src=d.route?d:b&&Array
  new ResizeObserver(size).observe($('stage'));document.fonts?.ready.then(()=>{dirty=true});requestAnimationFrame(tick);}
 window.__t={foldB,zoomAt,zoomB,bodyOf,bAt,pickB,ground,basis,get B(){return B},walk,enter,leave,openB,closeB,flyFree,I,INB,FP,BY,get bv(){return bv},get world(){return WORLD},gl:()=>gl3,st,cam,goal,draw,at,legs,proj,tap,go,select,frame,get hits(){return hits},P,water,sd,BOUND,hgt};
 const boot=d=>setTimeout(()=>start(d),40);
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+boot();
 }
 </script>
 </body>
