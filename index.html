@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mesa holográfica de Hajin</title>
+<meta name="claude:search" content="Mapa táctico interactivo en 3D, con aspecto de holograma de película, para planear una partida de DMZ en Hajin (Modern Warfare 4). Se gira, se acerca y se inclina; muestra zonas, puertas con llave, dónde aparecen esas llaves, sitios SAM y extracciones, abre 35 edificios por pisos para ver dónde está cada puerta, tiene vuelo libre y deja trazar y guardar rutas. El relieve y los edificios son un esquema propio, no el mapa del juego. Al enfocar un edificio, sus pisos se despliegan en el mismo mapa.">
+<meta name="description" content="Mapa 3D de aficionado, con aspecto de holograma, para planear rutas de DMZ en Hajin: zonas, puertas con llave por piso, sitios SAM y extracciones.">
+<meta property="og:title" content="Mesa holográfica de Hajin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#04181b;--panel:#08262a;--panel2:#0d3539;--line:#1f5a5e;--ink:#e6fbf7;--soft:#a3cfca;--holo:#7ff0e0;--door:#ffd166;--sam:#ff7a66;--exf:#9df07a;--route:#ffffff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Saira,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:clamp(286px,32vw,372px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 12px}
+button:hover{background:#14474b}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--holo);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+#stage{grid-area:1/2}#dock{grid-area:1/1;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);min-height:0}
+#dock header{padding:14px 16px 10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+h1{font:600 23px/1.1 "Saira Semi Condensed",Saira,sans-serif}
+#dock header p{color:var(--soft);font-size:14px;margin-top:3px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border-block:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -3px var(--holo)}
+.view{flex:1;overflow-y:auto;padding:14px 16px 20px;min-height:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-block:10px}
+.chips button{display:flex;gap:7px;align-items:center;padding:4px 10px;font-size:14px;color:var(--soft)}
+.chips button[aria-pressed=true]{color:var(--ink);border-color:var(--c,var(--holo));background:#12444a}
+.chips i,.row i{width:12px;height:12px;flex:none;background:var(--c)}
+.t-z i{border-radius:50%;background:none;border:3px solid var(--c)}.t-l i{border-radius:50%;scale:.75}.t-k i{border-radius:50%;background:radial-gradient(circle,#03263a 0 30%,var(--c) 34%)}.t-v i{rotate:45deg;scale:.75}.t-b i{height:12px;background:linear-gradient(var(--c) 0 3px,transparent 3px 4.5px,var(--c) 4.5px 7.5px,transparent 7.5px 9px,var(--c) 9px)}.t-s i{clip-path:polygon(50% 0,100% 100%,0 100%)}.t-e i{clip-path:polygon(50% 0,100% 50%,70% 50%,70% 100%,30% 100%,30% 50%,0 50%)}
+input[type=search],input[type=text]{width:100%;min-height:44px;background:#051c1f;border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+input::placeholder{color:#85b5b0}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid #123f43;border-radius:0;padding:7px 4px}
+.row:hover{background:var(--panel2)}
+.row span{line-height:1.25}
+.row small{color:var(--soft);font-size:13px;display:block}
+.row b{font-weight:600;font-family:"Saira Semi Condensed",Saira,sans-serif}
+.g{color:var(--holo);font:600 15px "Saira Semi Condensed",Saira,sans-serif;white-space:nowrap}
+.card .list{margin-bottom:6px}.act{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.pri{background:var(--holo);color:#04211f;border-color:var(--holo);font-weight:600}
+.pri:hover{background:#b3fff4}
+.pri[aria-pressed=true]{background:#fff;border-color:#fff}
+.card h2,.sec{font:600 21px/1.15 "Saira Semi Condensed",Saira,sans-serif}
+.sec{font-size:17px;margin-top:20px}
+.card .en{color:var(--soft);font-size:14px;margin-top:2px}
+.card p{margin-top:10px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14px 0 0}
+.facts dt{color:var(--soft)}.facts dd{margin:0}
+.sure{border:1px solid var(--line);border-radius:4px;padding:9px 12px;margin-top:14px;font-size:15px}
+.sure.no{border-style:dashed;border-color:var(--door)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px}
+.seg button{border-radius:0;font-size:14px;padding:4px;margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--door);color:#2b1d00;border-color:var(--door);font-weight:600}
+.seg button[data-m=""][aria-pressed=true]{background:#14474b;color:var(--ink);border-color:var(--holo)}
+.stops{list-style:none;margin:8px 0 0;padding:0}
+.stops li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid #123f43;padding:6px 0}
+.stops .n{width:26px;height:26px;border-radius:50%;background:#fff;color:#04211f;display:grid;place-items:center;font:600 14px "Saira Semi Condensed",sans-serif}
+.stops small{display:block;color:var(--soft);font-size:13px}
+.stops .mv{display:flex}
+.stops .mv button{min-width:38px;padding:0;border:0;background:none;font-size:18px}
+.stops .mv button:hover{background:var(--panel2)}
+.stops .nm{background:none;border:0;text-align:start;padding:0;min-height:0;line-height:1.25}
+.leg{grid-column:2/-1;color:var(--soft);font-size:13px}
+.warn{color:var(--door)}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 52%,#0c3f42 0,#062427 55%,#04181b 100%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{pointer-events:none}
+#ov{touch-action:none;cursor:grab}
+#ov.drag{cursor:grabbing}#ov.plot{cursor:crosshair}#ov.hit{cursor:pointer}
+#cam{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+#cam button{min-width:44px;padding:4px 10px;background:#08262ae0}
+#cam .z{font-size:20px}
+#cam .pri,#hud .pri{background:var(--holo)}#cam .pri:hover,#hud .pri:hover{background:#b3fff4}
+#hud{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);display:grid;gap:8px}
+#hudT{background:#04181bd9;padding:7px 12px;border-radius:4px;font:600 17px/1.3 "Saira Semi Condensed",Saira,sans-serif;justify-self:start}
+#hud div{display:flex;flex-wrap:wrap;gap:6px}#hud button{flex:none;width:auto}
+#pad{position:absolute;left:18px;bottom:64px;width:124px;height:124px;border-radius:50%;border:2px solid var(--line);background:#08262a99;touch-action:none}
+#pad i{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:var(--holo);pointer-events:none}
+#lift{position:absolute;right:14px;bottom:64px;display:grid;gap:8px}#lift button{touch-action:none;user-select:none}
+.floors{list-style:none;margin:12px 0 0;padding:0}.floors>li{border-top:1px solid var(--line);padding:8px 0}.floors>li>b{font:600 16px "Saira Semi Condensed",Saira,sans-serif}.floors .row{border:0;padding:3px 0}.floors small.gap{display:block;color:var(--soft);font-size:13px;margin-bottom:3px}
+#hint{position:absolute;left:12px;bottom:12px;max-width:min(430px,calc(100% - 24px));font-size:14px;color:var(--soft);background:#04181bd9;padding:7px 11px;border-radius:4px;pointer-events:none}
+#hint b{color:var(--ink);font-weight:500}
+#fold{display:none}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;max-width:560px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:#021012cc}
+dialog p,dialog li{margin-top:10px}dialog ul{padding-left:20px;margin:0}
+a{color:var(--holo)}
+@media(max-width:640px){
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 47%}
+body.fold{grid-template-rows:minmax(0,1fr) auto}
+body.fold .view{display:none!important}
+#stage{grid-area:1/1}#dock{grid-area:2/1;border-right:0;border-top:1px solid var(--line)}
+#dock header{padding:7px 12px;align-items:center}#dock header p{display:none}h1{font-size:19px}
+#fold{display:block}
+#hint{bottom:8px;left:8px;font-size:13px}
+#cam{right:8px;top:8px}
+.view{padding:12px}
+}
+</style>
+</head>
+<body>
+<section id="stage" aria-label="Holograma del mapa">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="ov" tabindex="0" role="application" aria-label="Mapa en 3D de Hajin. Flechas para mover, más y menos para acercar, Q y E para girar, V para volar. Al elegir una puerta o un edificio importante, sus pisos se despliegan. Todos los puntos están también en la lista."></canvas>
+  <div id="cam">
+    <button id="bIn" class="z" aria-label="Acercar">+</button>
+    <button id="bOut" class="z" aria-label="Alejar">−</button>
+    <button id="bTop">Arriba</button>
+    <button id="bHome">Inicio</button>
+    <button id="bWalk" class="pri">Volar</button>
+  </div>
+  <div id="hud" hidden>
+    <p id="hudT"></p>
+    <div><button id="bHere">Parada aquí</button><button id="bExit" class="pri">Salir del vuelo</button></div>
+  </div>
+  <div id="pad" hidden aria-hidden="true"><i></i></div>
+  <div id="lift" hidden><button id="bUp">Subir</button><button id="bDn">Bajar</button></div>
+  <p id="hint">Encendiendo el holograma…</p>
+</section>
+<section id="dock" aria-label="Panel">
+  <header>
+    <div><h1>Mesa holográfica de Hajin</h1><p>Planea la entrada antes de infiltrarte. Página de aficionado, sin relación con Activision.</p></div>
+    <button id="fold" aria-expanded="true">Ocultar</button>
+    <button id="bInfo">Precisión</button>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tA" aria-controls="vA" aria-selected="true">Explorar</button>
+    <button role="tab" id="tR" aria-controls="vR" aria-selected="false">Ruta</button>
+    <button role="tab" id="tF" aria-controls="vF" aria-selected="false">Ficha</button>
+  </div>
+  <div class="view" id="vA" role="tabpanel" aria-labelledby="tA">
+    <input type="search" id="q" placeholder="Busca lugar, llave o cuadrante (D8)" aria-label="Buscar" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="Capas"></div>
+    <ul class="list" id="list"></ul>
+  </div>
+  <div class="view" id="vR" role="tabpanel" aria-labelledby="tR" hidden>
+    <button id="bPlot" class="pri" aria-pressed="false" style="width:100%">Trazar en el mapa</button>
+    <p class="note" id="plotNote">Actívalo y toca puntos, o cualquier parte del terreno para tu entrada.</p>
+    <h2 class="sec" id="rName">Ruta</h2>
+    <ol class="stops" id="stops"></ol>
+    <p class="note" id="rSum"></p>
+    <div class="act">
+      <button id="bFly">Recorrer</button><button id="bUndo">Deshacer</button><button id="bCopy">Copiar</button><button id="bClear">Limpiar</button>
+    </div>
+    <h2 class="sec">Rutas guardadas</h2>
+    <form class="save" id="fSave"><input type="text" id="nom" maxlength="60" placeholder="Nombre de la ruta" aria-label="Nombre de la ruta" autocomplete="off"><button class="pri">Guardar</button></form>
+    <p class="note" id="sv" role="status"></p>
+    <ul class="list" id="saved"></ul>
+  </div>
+  <div class="view card" id="vF" role="tabpanel" aria-labelledby="tF" hidden></div>
+</section>
+<dialog id="info" aria-labelledby="infoT">
+  <h2 id="infoT" class="sec" style="margin-top:0">Qué tan exacto es</h2>
+  <ul>
+    <li><b>El cuadrante</b> de cada punto sale de guías de jugadores. Si dos o más coinciden, la ficha dice «Cuadrante confirmado»; si no, el punto se dibuja con borde punteado.</li>
+    <li><b>El lugar dentro del cuadrante</b> siempre es aproximado. Si solo se conoce el cuadrante, la ficha lo dice.</li>
+    <li><b>Relieve, ríos, calles, bosque y edificios</b> son un esquema mío, hecho desde cero para ubicarte. Los edificios con nombre salen de las guías; el resto es relleno para dar contexto. Ninguno copia la forma ni la altura del juego.</li>
+    <li><b>Ubicación de los sitios:</b> la revisé contra una imagen del mapa para corregir los que estaban corridos. El mapa del juego no está calcado ni incluido aquí.</li>
+    <li><b>Alturas:</b> solo seis edificios tienen dato de pisos en las guías y se dibujan con esa cantidad. Los demás son aproximados, porque una vista desde arriba no muestra la altura.</li>
+    <li><b>Interiores:</b> cada vista muestra solo los pisos que alguna guía menciona y en cuál está la puerta. No dibujo cuartos ni pasillos porque ninguna guía da el plano. Piso 1 es la planta baja.</li>
+    <li><b>Llaves:</b> las marcas azules son lugares donde jugadores de esas guías han encontrado cada llave. No están garantizadas. Si una llave es botín al azar, la suelta un jefe o la da una misión, lo dice la ficha de su puerta.</li>
+    <li><b>Servicios:</b> las guías dan el cuadrante de comisarías, clínicas o gasolineras; su lugar dentro de él lo acomodé yo.</li>
+    <li><b>La distancia</b> se mide en línea recta y en cuadros de la cuadrícula, no en metros ni por calle.</li>
+    <li><b>Extracciones:</b> abren unas tres por partida. Revisa el humo verde en tu mapa al entrar.</li>
+  </ul>
+  <p class="note">Guías consultadas el 30 de diciembre de 2026: DMZ Codex, COD Central, DMZ Map, DamnModz, ConquestCapped, Portal Spin, MetaRadar, Hajin DMZ Keys, Prima Games y la guía oficial de Hajin. Página de aficionado, sin relación con Activision.</p>
+  <div class="act"><button class="pri" id="bInfoX">Entendido</button></div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* DATOS. x va de oeste a este (columna A = 0 a 1) y y de norte a sur (fila 0 = 0 a 1).
+   c: 2 = el cuadrante coincide en dos o más guías, 1 = una sola guía o no coinciden.
+   ctr: 1 = solo se conoce el cuadrante y el punto está en su centro. */
+const Z=[
+['z1','Prisión política 14','14th Political Prison','B3 y C3',1.92,3.62,4,'Complejo amurallado sobre una meseta. El patio es alto y la Ciudadela, al centro, crítico. Entrada principal al sur y barracas al este. Jefe: Warden.'],
+['z2','Base aérea Chang-san','Chang-san Air Base','B5 y B6',1.35,5.85,5,'Superficie crítica y búnker extremo bajo la ladera sur. Tiene tres sitios SAM. Jefe: Bale.'],
+['z3','Deadtown','Deadtown','B7 y C7',1.78,7.24,2,'Calles en bajo; el centro de reeducación sube a medio. El lado este está más alto. Bale puede aparecer.'],
+['z4','Campos de Imjin','Imjin Farmland','D7 y D8',3.59,8.05,2,'Arrozales planos con vista larga y poca cobertura. El molino de arroz, en D8, junta seis cuartos en un solo edificio. Buena zona para ir solo.'],
+['z5','Aldea Cheongun','Cheongun Village','E4, E5 y F4',5.2,4.6,3,'Aldea en bajo, casino en alto. La autopista 1 pasa por su borde sur. Jefe: Jin-Tae.'],
+['z6','Hospital Mirae','Mirae General Hospital','F5',5.85,5.45,1,'Botín médico y químicos. Estación de tren al lado y posibles francotiradores al sur, en Mujin. Jefe: The Doctor.'],
+['z7','Pico Cheonwang','Cheonwang Peak Array','E6 y F7',5.0,6.85,2,'Antenas en la cima, con vista a casi todo. Rocas al oeste y bosque al norte.'],
+['z8','Reactor Haneul','Haneul Nuclear Reactor','H4 a I5',7.93,4.5,3,'Radiación en toda la península: lleva máscara de gas. Jefe: The Chemist.'],
+['z9','NuriGO','NuriGO Mall','G6 y H6',7.1,6.14,3,'Tiendas arriba y centro comercial oscuro abajo. El este es medio y el oeste alto. Jefe: Jang-ui, con perros robot en los niveles bajos.'],
+['z10','La Red','The Grid','G6, G7 y H7',6.73,7.02,5,'Distrito amurallado con pocas salidas a nivel de calle. Casi todo es crítico; las torres Netshin, extremas. Jefe: Roze.'],
+['z11','Muelle Songdo','Songdo Wharf','I6 e I7',8.28,7.22,1,'Costa este con mercado, muelle y torres de departamentos. La autopista marca su borde oeste.'],
+['z12','Estadio Wolves','Wolves Stadium','F7 y G7',6.1,7.7,2,'Estadio en ruinas. El borde norte, pegado a La Red, es el más peligroso.'],
+['z13','River Heights','Hajin River Heights','G7 y G8',6.55,8.05,2,'Departamentos dañados junto al canal. El complejo Echo es una base dentro de un edificio.']
+];
+const L=[
+['l1','Almacenes Jayon','Jayon Warehouses','B1',1.3,1.8,2,0,'Extremo noroeste, pasando la prisión.'],
+['l2','Aldea Hanrim','Hanrim Village','C2',2.7,2.6,2,0,'Casas al norte de la prisión y al noroeste de la presa. Aquí hay un mercado negro.'],
+['l3','Presa Revolución','Revolution Dam','D2',3.7,2.93,2,0,'Presa intacta con policía militar.'],
+['l4','Aldea Tong-il','Tong-il Village','D4',3.5,4.15,2,0,'Aldea agrícola a la orilla del río.'],
+['l5','Aldea Pyonghwa','Pyonghwa Village','D5',3.05,5.1,2,0,'Terreno plano al oeste del río, con un puente de pontones a medio destruir.'],
+['l6','Suburbio de Imjin','Imjin Suburb','D6',3.65,6.6,2,0,'Caserío junto a las vías del tren. Aquí está la radio Haejeok.'],
+['l7','Paso Mujin','Mujin Pass','E6',4.75,6.15,2,0,'Hondonada entre dos bosques, con el hospital al norte y las antenas al sur.'],
+['l8','Cresta Daesong','Daesong Ridge','E7',4.75,7.6,2,0,'Caserío con vehículos blindados quemados en el camino.'],
+['l9','Ribera Namjin','Namjin Riverside','E9',4.65,9.05,2,0,'Borde sur, junto a la salida de un túnel y autos abandonados.'],
+['l10','Afueras de Cheongun','Cheongun Outskirts','E4',4.4,4.7,2,0,'Pocas casas y bosque al oeste de la aldea. Peligro bajo.'],
+['l11','Cruce ruso','Russian Border Crossing','E4',4.6,4.1,2,0,'Cruce fronterizo pegado a Cheongun. Peligro bajo.'],
+['l12','Cruce ruso este','Russian Border Crossing (East)','G4',6.5,4.88,2,0,'Cruce al este de Cheongun.'],
+['l13','NuriGO oeste','NuriGO West','G6',6.65,6.12,2,0,'Lado alto del centro comercial.'],
+['l14','NuriGO este','NuriGO East','H6',7.45,6.3,2,0,'Lado medio del centro comercial.'],
+['l15','Torre DBN','DBN Headquarters','G6',6.79,6.58,2,0,'La torre de televisión. Peligro crítico.'],
+['l16','Torres Netshin','Netshin Tech Complex','G6',6.6,6.72,2,0,'Par de rascacielos con techo rojo. Peligro extremo.'],
+['l17','Banco Hanex','Hanex Bank','G6',6.97,6.75,2,0,'Torre del banco. Una guía ubica un sitio SAM en su azotea.'],
+['l18','Zona en construcción','Construction Zone','H7',7.4,7.2,2,0,'Obra de varias cuadras al este de La Red. Peligro crítico.'],
+['l19','Hotel Lucera','Hotel Lucera','H7',7.12,7.06,2,0,'La suite 703 usa llave. Del vestíbulo nadie ha reportado llave.'],
+['l20','Estación Shoreline','Shoreline Station','I6',8.03,6.35,2,0,'Peligro bajo.'],
+['l21','Islas Tortuga','Oamsik Turtle Islands','I5',8.6,5.8,2,0,'Rocas frente a la costa; se llega por agua. Peligro bajo.'],
+['l22','Muelle de Songdo','Songdo Pier','I7',8.82,7.5,2,0,'Muelle con faro, unido al mercado por un puente.'],
+['l23','Isla Sur','South Island','H8',7.6,8.65,2,0,'Bosque con una torre de comunicaciones. Un jugador documentó aquí un campamento SAM con torre de vigilancia.'],
+['l24','Complejo Foxtrot','Compound Foxtrot','B4',1.5,4.5,2,1,'Base enemiga.'],
+['l25','Complejo Charlie','Compound Charlie','D5',3.75,5.6,2,1,'Base enemiga.'],
+['l26','Complejo Delta','Compound Delta','H5',7.5,5.5,2,1,'Base al suroeste del reactor, unida a él por un túnel.'],
+['l27','Complejo Alpha','Compound Alpha','E7',4.4,7.4,2,1,'Base enemiga. Hay una extracción posible al este, junto a la gasolinera.'],
+['l28','Complejo Bravo','Compound Bravo','F8',5.4,8.5,2,1,'Base enemiga.'],
+['l29','Complejo Echo','Compound Echo','G7',6.92,7.93,2,0,'Edificio de departamentos convertido en base. Es el Gangbyeon B.'],
+['l31','Ayuntamiento','City Hall','H6',7.36,6.62,1,1,'Edificio cívico junto a NuriGO.'],
+['l32','Puerta Donpyeong','Donpyeong Gate','G6',6.9,6.42,2,1,'Puerta histórica en la orilla de La Red. La autopista baja desde NuriGO hasta aquí.'],
+['l33','Escuela Minsok','Minsok Art School','G6',6.36,6.9,2,1,'Escuela de arte dentro de La Red. Peligro crítico.'],
+['l34','La Grande Vie','La Grande Vie','I7',8.13,7.05,2,1,'Torre de departamentos de lujo, al norte del muelle.'],
+['l35','Teatro al aire libre','Theatre','G7',6.27,7.45,2,1,'Al norte del estadio. Peligro medio.'],
+['l36','Torres Jinseo','Jinseo Park Towers','G8',6.9,8.52,1,1,'Torres junto a un parque, al sur de River Heights. Una guía dice H8.'],
+['l37','Muelle de carga Jeong','Jeong Loading Dock','D7',3.33,7.42,2,1,'Bodegas dentro de los campos. Peligro bajo.'],
+['l30','Entrada a X01','X01 Black Site','B0',1.95,.7,1,1,'Adentro siempre hay jugadores enemigos. Si quieres seguir en PvE, no entres.']
+];
+const D=[
+['d1','Incinerador de Kang','Kang’s Arms Incinerator','B3',1.84,3.53,4,2,'Ciudadela, lado noroeste.','$28,250'],
+['d2','Armería del bloque sur','South Block Armory','B3',1.77,3.79,4,2,'Puerta azul de acero en la Ciudadela. La llave sale en el cuarto de control principal.',''],
+['d3','Ala sur de la Ciudadela','The Citadel South Wing','B3',1.87,3.86,4,2,'Puerta exterior del ala sur.',''],
+['d4','Control principal de la Ciudadela','The Citadel Main Control Room','B3',1.92,3.65,4,2,'Primer piso. Adentro está la llave de la armería sur.',''],
+['d5','Control secundario de la Ciudadela','The Citadel Secondary Control Room','B3',1.96,3.55,4,2,'Segundo piso. Sus cámaras abren dos rejas.',''],
+['d6','Oficina del ala este','The Citadel East Wing Office','C3',2.08,3.62,4,2,'Entra por una caseta de concreto afuera, baja sus escaleras y sigue el pasillo hasta la puerta con ventana enrejada.',''],
+['d7','Bodega del campamento','Prison Encampment Storage','C3',2.55,3.75,3,2,'Puertas dobles cafés, al sureste del campamento.','$2,900 a $17,150'],
+['d8','Mercado negro de Hanrim','Black Market Weapons Locker','C2',2.87,2.64,0,2,'Edificio al oeste de la gasolinera. Cruza la oficina de atrás, a la derecha, y baja al sótano: puerta de la izquierda. Hay dos casilleros y cada llave abre uno solo.','$4,200 a $16,750'],
+['d9','Armería de policía de Tong-il','Police Station Armory','D3',3.5,3.05,0,2,'Sótano de la comisaría, junto a las celdas. La misma llave sirve en D3, C5, F4 y H5.','$2,600 a $5,100'],
+['d10','Armería de policía de Pyonghwa','Police Station Armory','C5',2.75,5.05,0,2,'Sótano de la comisaría, junto a las celdas. La misma llave sirve en D3, C5, F4 y H5.','$2,600 a $5,100'],
+['d11','Depósito de campo','Field Depot','B5',1.57,5.67,4,2,'Cuarto de mantenimiento en el almacén militar; puerta blanca con panel rojo.','$3,100 a $10,100'],
+['d12','Taller de modificación','Weapons Mod Workshop','B5',1.18,5.79,4,2,'Segundo piso del taller de reparación.','$17,550 a $28,200'],
+['d13','Oficina del comandante','Commandant Office','B5',1.36,5.97,4,1,'Segundo piso del Complejo Administrativo 2, bajo el letrero Conference Room. La entrada puede pedir la tarjeta de la base. La llave dice B5, pero una guía la marca pegada a B6.','$11,650 a $30,050'],
+['d14','Sala de servidores de la base','Air Base Access Card','B5',1.42,5.9,4,2,'Complejo Administrativo 2. Es la tarjeta de varios usos.',''],
+['d15','Armería del búnker','Air Base Armory','B6',1.17,6.32,5,1,'Dentro del búnker, con tarjeta de un solo uso. Las guías la ponen en B5 o en B6.',''],
+['d16','Casillero DRC de la base','Air Base DRC Weapons Locker','B6',1.23,6.38,5,1,'Dentro de la armería del búnker, tras un teclado de seis dígitos. Dos guías dicen B6 y otra B5.','$5,500'],
+['d17','Búnker del Líder Supremo','Supreme Leader’s Bunker','B6',1.3,6.5,5,1,'Entra por la puerta 01, baja todas las escaleras y busca la puerta blindada gris. Dos guías dicen B6 y otra B5.','$27,350'],
+['d18','Armería de la escuela Haksan','Haksan School Armory','B7',1.92,7.16,2,2,'Segundo piso de la escuela, puerta roja.','$9,950'],
+['d19','Anexo de reeducación','Re-Education Center Annex','B7',1.66,7.34,2,2,'Planta baja, puerta de madera cerca de No Public Access.','$14,700'],
+['d20','Bodega de propaganda','Underground Propaganda Store Room','B7',1.64,7.43,2,2,'Celdas del sótano del centro de reeducación.','$4,950 a $9,650'],
+['d21','Mercado negro de Deadtown','Black Market Weapons Locker','B7',1.55,7.68,1,2,'Edificio al sur de la clínica. Ve al cuarto de atrás, baja a la derecha y entra por las puertas dobles de la izquierda. Hay dos casilleros y cada llave abre uno solo.','$4,200 a $16,750'],
+['d22','Radio Haejeok','Haejeok Radio Station','D6',3.58,6.81,0,2,'Cuarto de transmisión, arriba.','$25,650 a $26,800'],
+['d23','Mirador de Gorani','Gorani’s Scout Overlook','D8',3.7,8.22,2,2,'Lo más alto del molino: tubo, escalera rota, banda transportadora y última escalera de acero. Puerta gris.','$20,350'],
+['d24','Oficina del capataz','Imjin Mill Foreman’s Office','D8',3.68,8.31,2,2,'Nave de empaque: cortina metálica 04, escalera a la derecha, pasarela y puertas dobles de Grain Silo. La puerta Office está al final del pasillo con rejas.','$6,650 a $8,400'],
+['d25','Laboratorio de explosivos','Mill Explosives Lab','D8',3.63,8.38,2,2,'Las guías no coinciden: dos lo ponen arriba, con puerta que abre sin llave, y dos bajo tierra, cruzando un tramo inundado.',''],
+['d26','Búnker del molino','Rice Mill Bunker','D8',3.6,8.47,2,2,'Edificio Grain Silo: cruza la sala oscura y toma el pasillo con luz hasta la puerta verde de metal. Dos guías dicen que queda bajo tierra.','$38,700 en una apertura'],
+['d27','Cuarto Hoesik','Hoesik Supply Room','D8',3.77,8.62,2,2,'Molino, oficina sur, arriba.','$21,450 a $28,800'],
+['d28','Bomberos de Imjin','Fire Station Storage','D8',3.35,8.81,1,2,'Bodega del piso de arriba. La misma llave sirve en D8, E4 y H6.','$4,600 a $7,600'],
+['d29','Casillero de la armería de Cheongun','Gun Store Weapons Locker','E4',4.91,4.45,1,1,'Tienda justo al oeste de la comisaría. Baja al cuarto de atrás; la llave abre un casillero verde. Una guía dice F4.','$4,300 a $9,550'],
+['d30','Armería de policía de Cheongun','Police Station Armory','F4',5.17,4.51,1,2,'Sótano de la comisaría. La misma llave sirve en D3, C5, F4 y H5.','$2,600 a $5,100'],
+['d31','Bomberos de Cheongun','Fire Station Storage','E4',4.86,4.93,1,2,'Bodega del piso de arriba. La misma llave sirve en D8, E4 y H6.','$4,600 a $7,600'],
+['d32','Bodega de la estación de tren','Rail Depot Storage','E5',4.95,5.07,1,2,'Sótano de la estación de tren.','$10,900 a $15,150'],
+['d33','Choza del mecánico','Mechanic’s Shack','F5',5.11,5.23,1,2,'Choza suelta al sur de la clínica.','$8,400'],
+['d34','Sala de conteo','Counting Room Vault','F4',5.54,4.55,3,2,'Casino, piso principal, detrás del salón de juego.','$25,400'],
+['d35','Salón privado de Jin-Tae','Jin-Tae’s Private Lounge','F4',5.63,4.45,3,2,'Casino, penthouse. Se sube por el elevador del sótano.','$35,400'],
+['d36','Armería de la bóveda','Vault Armory','F4',5.78,4.56,3,2,'Estacionamiento del casino: entra por el norte, ala oeste, baja, y al pie de la escalera noroeste busca la puerta gris Restricted Area.','$9,600 a $35,850'],
+['d37','Cuarto eléctrico de Mirae','Mirae Electrical Room','F5',5.68,5.38,1,2,'Estacionamiento B2, esquina noroeste.','$8,750 a $15,350'],
+['d38','Oficina del Doctor','The Doctor’s Command Office','F5',5.64,5.54,1,2,'Hospital, piso 7.','$28,150'],
+['d39','Laboratorio químico','Hospital Chemical Lab','F5',5.7,5.62,1,2,'Sótano, junto a la morgue. Los casilleros químicos de adentro usan otra llave.','$4,700'],
+['d40','Control de Iskra','Iskra’s Control Room','F7',5.05,7.04,2,2,'Edificio principal de antenas, puerta con lector de tarjeta. Una guía dice piso 4 y dos dicen un piso arriba de la entrada.','$49,850'],
+['d41','Archivo de la tienda','Shop Records Room','F7',5.77,7.84,2,2,'Arriba del súper Goh24, junto al estadio.','$5,550 a $7,600'],
+['d42','Depósito de armas de policía','Police Weapon Depository','G7',6.41,7.66,2,2,'Puerta verde oscuro detrás de la comisaría del estadio.','$15,500 a $17,400'],
+['d43','Gangbyeon B','Gangbyeon Apartment B','G7',6.83,7.97,2,2,'Puertas dobles de vidrio del bloque B.','$17,600 a $38,350'],
+['d44','Depósito de la milicia','Militia Arms Depot','G7',6.88,7.99,2,1,'Dentro de Gangbyeon B. Dos guías lo ponen en el piso de la entrada y otra, un piso arriba.','$14,200'],
+['d45','Armería de Roze','Roze’s Highrise Armory','G6',6.62,6.71,5,2,'Torres Netshin, piso 14, puerta de vidrio oscuro.','$48,000 a $62,850'],
+['d46','Sala de TI de Netshin','Netshin IT Room','G6',6.57,6.68,5,2,'Piso 14, cuarto enrejado de servidores.','$26,150 a $44,950'],
+['d47','Seguridad de Netshin','Netshin Security Office','G6',6.47,6.57,5,2,'Puerta verde del ala de seguridad. Una guía dice piso 14 y otra, un piso abajo del elevador. Adentro hay una nota con el código de una bóveda del banco Hanex.',''],
+['d48','Subasta de armas','Executive Arms Auction','G6',6.79,6.6,4,2,'Torre DBN: escalera, cuerda hasta el piso 10, un piso más y otra cuerda. Una guía dice que es el piso 22.','$18,500 a $24,700'],
+['d49','Guardia del banco Hanex','Hanex Guard Station','G6',6.97,6.75,4,2,'Un piso abajo de la azotea, junto a la bóveda. Una guía dice piso 17. Hay elevador, escalera y tirolesa.','$18,550 a $28,200'],
+['d50','Sucursal del centro','Downtown Branch Lobby Main','G6',6.57,6.36,4,2,'Puertas de vidrio del banco Hanex, sucursal del centro.',''],
+['d51','Mina de criptomonedas','Coin Mining Den','G6',6.68,6.2,3,2,'NuriGO oeste, descanso del tercer piso, puerta gris bajo Office.','$11,400 a $16,150'],
+['d52','Archivo de arte Hanwoori','Hanwoori Art Records Room','G7',6.95,7.36,4,2,'Complejo Hanwoori, primer piso.','$18,050 a $26,700'],
+['d53','Suite 703 del Lucera','Lucera Suite 703 Bedroom','H7',7.12,7.06,4,2,'Sube hasta el descanso 12 y un piso más, por la escalera o la tirolesa del elevador. Es la recámara de la suite.','$11,100 a $23,300'],
+['d54','Cuarto eléctrico de la gasolinera','Gas Station Electrical Room','H7',7.41,7.44,4,1,'Sótano de la gasolinera en la zona en construcción. Tres guías dicen H7 y otra H6.','$8,650'],
+['d55','Casillero DRC de NuriGO','Shopping DRC Locker','H6',7.23,6.2,3,2,'Laboratorio DRC, estacionamiento de abajo. Según anotamos, pide 4 núcleos de perros robot para el laboratorio y 8 para el casillero.',''],
+['d56','Cuarto de máquinas de Jang-ui','Jang-ui’s Converted Power Room','H6',7.28,6.4,3,2,'Último sótano del centro comercial.','$29,550'],
+['d57','Armería de policía de NuriGO','Police Station Armory','H5',7.29,5.94,2,1,'Sótano de la comisaría al norte del centro comercial. Dos guías dicen H5 y otra H6.','$2,600 a $5,100'],
+['d58','Bomberos de NuriGO','Fire Station Storage','H6',7.54,6.43,2,2,'Bodega del piso de arriba. La misma llave sirve en D8, E4 y H6.','$4,600 a $7,600'],
+['d59','Casillero de la armería de Songdo','Gun Store Weapons Locker','I6',8.13,6.82,1,2,'Edificio bajo junto a la gasolinera de techo amarillo. Baja al cuarto de paredes verdes.','$4,300 a $9,550'],
+['d60','Barbería vieja','Old Barber Shop','I7',8.15,7.74,1,2,'Sur del muelle, junto al puesto de cangrejo; puerta doble gris.','$5,850 a $11,300'],
+['d61','Control del reactor 02','Reactor 02 Control Room','H4',7.93,4.24,3,1,'Edificio del reactor 02. Tres guías dicen H4 y otra I4.','$12,600 a $15,650'],
+['d62','Casillero DRC del reactor','Reactor DRC Locker','H4',7.98,4.3,3,1,'Fondo de la alberca del reactor 02, bajo el agua y con radiación. Está en la línea entre H4 e I4.','$18,650'],
+['d63','Bodega de mantenimiento','Utility Maintenance Storage','H4',7.95,4.53,3,1,'Pasaje bajo tierra, junto al reactor 01. Baja por las escaleras de concreto entre los transformadores. Dos guías dicen H4 y otra I4.','$1,050 a $5,150'],
+['d64','Armería de The Chemist','The Chemist’s Secure Armory','I4',8.25,4.2,3,2,'Búnker junto al embarcadero, puertas dobles blancas.','$32,050'],
+['d65','Bodega de peligros','Hazard Storehouse','I5',8.21,5.2,3,2,'Bodega blanca en la orilla sur, puerta azul.','$7,250'],
+['d66','Oficina del director de diseño','Design Center Director’s Office','G7',6.97,7.33,4,2,'Complejo Hanwoori, último piso, por elevador. Adentro hay una nota con el código de una bóveda del banco Hanex.',''],
+['d67','Acceso lateral de La Red','The Grid Side Access','G6',6.96,6.36,4,2,'Puerta gris de metal en el muro, frente a NuriGO, detrás de un letrero No Entry.',''],
+['d68','Casilleros químicos','Hospital Chemical Lockers','F5',5.72,5.6,1,2,'Tres casilleros amarillos dentro del laboratorio químico. Cada llave abre uno.',''],
+['d69','Casa de botes del reactor','Boathouse Key','I4',8.3,4.24,3,2,'Puerta de cochera junto al embarcadero. La llave es de misión.',''],
+['d70','Planta baja del casino','Heavenly Luck Casino Ground Floor','F4',5.59,4.6,3,2,'Puerta de la planta baja del casino.','']
+];
+/* piso de cada puerta, con la numeración del juego: piso 1 es la planta baja */
+const LLAVE={"d7": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d11": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d12": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d16": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d18": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d19": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d20": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d22": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d24": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d26": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d27": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d32": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d41": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d42": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d48": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d49": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d50": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d52": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d53": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d54": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d55": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d61": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d63": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d65": "Botín al azar: ninguna guía le encontró un lugar fijo.", "d1": "La puede soltar Kang, el jefe de la prisión. No siempre.", "d2": "Está en el control principal de la Ciudadela.", "d3": "Botín al azar. También la sueltan guardias de la prisión.", "d4": "Está en un cuarto del ala este, tras la terminal que pide cuatro núcleos de perros robot.", "d5": "Está en el ala sur, después de darle corriente.", "d6": "Las guías no dicen de dónde sale.", "d8": "Viene en el Recon Equipment Kit del nivel 46 de DMZ. También sale como botín al azar.", "d21": "Viene en el Recon Equipment Kit del nivel 46 de DMZ. También sale como botín al azar.", "d9": "Aparece dentro de la misma comisaría, en una oficina. La misma llave abre las cuatro armerías.", "d10": "Aparece dentro de la misma comisaría, en una oficina. La misma llave abre las cuatro armerías.", "d30": "Aparece dentro de la misma comisaría, en una oficina. La misma llave abre las cuatro armerías.", "d57": "Aparece dentro de la misma comisaría, en una oficina. La misma llave abre las cuatro armerías.", "d13": "Botín al azar. Una guía la vio en una chaqueta colgada y en una bolsa.", "d14": "Sale en uno de los edificios marcados durante la operación Iron Citadel.", "d15": "Se hace mejorando la tarjeta de varios usos en la terminal del Complejo Administrativo 2.", "d17": "Recompensa de la operación Iron Citadel. Bale también puede soltarla.", "d23": "La puede soltar Gorani. No siempre.", "d25": "Se ha visto junto al radio del cuarto de control de arriba, en el mismo molino.", "d28": "Es la misma llave que en Cheongun y NuriGO. En esta estación, ninguna guía reporta haberla encontrado.", "d31": "Aparece suelta dentro de la misma estación. La misma llave abre las bodegas de bomberos.", "d58": "Aparece suelta dentro de la misma estación. La misma llave abre las bodegas de bomberos.", "d29": "Viene en los Equipment Kits de Explosives (nivel 16) y Trap (nivel 42). También sale como botín al azar.", "d59": "Viene en los Equipment Kits de Explosives (nivel 16) y Trap (nivel 42). También sale como botín al azar.", "d33": "Botín al azar. Se ha visto en casilleros militares del tren de pasajeros.", "d34": "Recompensa de la operación Silent Ledger. A veces sale en casilleros del molino y de la escuela Haksan.", "d35": "La puede soltar Jin-Tae, en el casino. No siempre.", "d36": "Botín al azar. Se ha visto en bolsas y suelta en el casino.", "d37": "Recompensa de la operación Critical Extraction. También sale como botín.", "d38": "La puede soltar The Doctor, en el hospital. No siempre.", "d39": "Aparece en el piso 7 del mismo hospital.", "d40": "La puede soltar Iskra. No siempre.", "d43": "Aparece en el Complejo Echo, en un escritorio, repisa o cómoda.", "d44": "A veces sale en una bolsa del ala este de la Ciudadela. Si no, es botín al azar.", "d45": "Recompensa de la operación Grid Assault. Roze también puede soltarla.", "d46": "Botín al azar. Una apareció en el casillero de un departamento.", "d47": "Aparece en el hotel Lucera, en los cuartos 702 y 703.", "d51": "Recompensa de la operación Shopping Hacks.", "d56": "La puede soltar Jang-ui. No siempre.", "d60": "A veces sale en el casillero militar de la oficina del capataz, en el molino.", "d62": "Recompensa de la operación Fallen Ember. También sale como botín al azar.", "d64": "La puede soltar The Chemist, en el reactor.", "d66": "Una sola guía la reporta en la escuela Minsok.", "d67": "Las guías no dicen de dónde sale.", "d68": "Tres aparecen en el sótano del hospital, cerca del laboratorio.", "d69": "La suelta Colossus al final de la operación Fallen Ember.", "d70": "Las guías no dicen de dónde sale."};
+/* dónde se ha visto cada llave, según las guías; ninguna es segura */
+const K=[["k1", "Llave de comisaría, Tong-il", "D3", 3.53, 3.03, "Arriba, oficina", 2, ["d9", "d10", "d30", "d57"], "Oficina de arriba; una guía la vio en una mesa redonda."],
+["k2", "Llave de comisaría, Pyonghwa", "C5", 2.78, 5.03, "Piso 1, tras la recepción", 2, ["d9", "d10", "d30", "d57"], "Escritorio de la oficina detrás de la recepción. Otra guía dice que está en el piso de arriba."],
+["k3", "Llave de comisaría, Cheongun", "F4", 5.2, 4.49, "Arriba, oficina", 2, ["d9", "d10", "d30", "d57"], "Un escritorio del piso de arriba."],
+["k4", "Llave de comisaría, NuriGO", "H5", 7.32, 5.92, "Arriba, oficina", 2, ["d9", "d10", "d30", "d57"], "Oficina de arriba; una guía la vio en el piso, junto a unos casilleros de madera."],
+["k5", "Llave de bomberos, Cheongun", "E4", 4.89, 4.91, "Piso 2, sala de reuniones", 2, ["d31", "d58", "d28"], "Sobre la mesa de la sala de reuniones, un piso arriba de la entrada. Dos guías dicen planta baja."],
+["k6", "Llave de bomberos, NuriGO", "H6", 7.57, 6.41, "Piso 2, baño", 2, ["d31", "d58", "d28"], "En el lavabo del baño, junto a la sala de reuniones, un piso arriba de la entrada. Dos guías dicen planta baja."],
+["k7", "Llave del laboratorio químico", "F5", 5.66, 5.52, "Piso 7, cuartos 701 a 703", 2, ["d39"], "Escritorio o repisa de las oficinas 701, 702 o 703. Si no, en la sala de juntas chica del mismo piso."],
+["k8", "Llaves de los casilleros químicos", "F5", 5.74, 5.58, "Sótano, morgue y laboratorio", 2, ["d68"], "Son tres: mesas de la morgue, repisas, carritos y mesas del laboratorio."],
+["k9", "Llave de seguridad de Netshin", "H7", 7.15, 7.03, "Cuartos 702 y 703", 2, ["d47"], "Cuartos 702 y 703 del hotel Lucera; se ha visto en la cama y en la mesa de la cocina."],
+["k10", "Llave de la armería sur", "B3", 1.94, 3.68, "Piso 1, control principal", 2, ["d2"], "Mostrador dentro del cuarto de control principal, junto a los radios."],
+["k11", "Llave del control principal", "B3", 1.97, 3.61, "Ala este, piso sin dato", 2, ["d4"], "Escritorio de un cuarto tras la terminal que pide cuatro núcleos de perros robot."],
+["k12", "Llave del control secundario", "B3", 1.88, 3.83, "Ala sur, piso sin dato", 2, ["d5"], "Cuarto del ala sur, en la zona de la palanca de corriente."],
+["k13", "Llave del depósito de la milicia", "B3", 1.99, 3.64, "Ala este, piso sin dato", 2, ["d44"], "A veces, en una bolsa del ala este. No todas las bolsas la traen."],
+["k14", "Llave del laboratorio de explosivos", "D8", 3.66, 8.35, "Arriba, cuarto de control", 2, ["d25"], "Mostrador junto al radio, en el cuarto de control de arriba. Se entra por una ventana del techo."],
+["k15", "Llave de la barbería vieja", "D8", 3.7, 8.29, "Oficina del capataz", 2, ["d60"], "A veces, en el casillero militar dentro de la oficina del capataz, que también pide llave."],
+["k16", "Llave de la sala de conteo, molino", "D8", 3.65, 8.28, "Arriba, pasarela", 2, ["d34"], "A veces, en un casillero industrial de la pasarela."],
+["k17", "Llave de la sala de conteo, Haksan", "B7", 1.94, 7.14, "Piso 2, armería", 2, ["d34"], "A veces, en un casillero militar de la armería de la escuela, que también pide llave."],
+["k18", "Llave de Gangbyeon B", "G7", 6.93, 7.9, "Piso sin dato", 2, ["d43"], "Escritorio, repisa o cómoda en los departamentos del Complejo Echo."],
+["k19", "Llave del director de diseño", "G6", 6.36, 6.88, "Azotea y un piso abajo", 1, ["d66"], "Escritorios y cajas de herramientas de la escuela Minsok. Lo dice una sola guía."],
+["k20", "Tarjeta de bóveda Hanex, Cheongun", "F4", 5.32, 4.86, "Piso 1, cajas", 2, [], "En el piso, detrás de las ventanillas, entre billetes. Abre la bóveda de abajo, que también pide una batería de auto."],
+["k21", "Tarjeta de bóveda Hanex, Songdo", "I7", 8.24, 7.12, "Piso 1, cajas", 2, [], "Mostrador de las cajas, al norte del muelle. Abre la bóveda de una sucursal, que también pide una batería de auto."],
+["k22", "Tarjeta de bóveda Hanex, estadio sur", "G8", 6.12, 8.12, "Piso 1, cajas", 1, [], "Mostrador de las cajas, junto a la gasolinera al sur del estadio. Las guías no coinciden en cuál de las dos sucursales del estadio la vieron."],
+["k23", "Tarjeta de bóveda Hanex, estadio norte", "G7", 6.32, 7.32, "Piso 1, cajas", 1, [], "Sucursal al noreste del estadio. Las guías no coinciden en cuál de las dos sucursales del estadio la vieron."]];
+const PISO={d1:'Piso 2',d3:'Piso 1',d4:'Piso 1',d5:'Piso 2',d6:'Bajo tierra',d8:'Sótano',d9:'Sótano',d10:'Sótano',d11:'Piso 1',d12:'Piso 2',d13:'Piso 2',d15:'Bajo tierra',d16:'Sótano 2, según una guía',d17:'Fondo del búnker',d18:'Piso 2',d19:'Piso 1',d20:'Sótano',d21:'Sótano',d22:'Arriba, sin número',d23:'Lo más alto',d24:'Arriba, sin número',d25:'Sin confirmar',d26:'Bajo tierra',d27:'Arriba, sin número',d28:'Arriba, sin número',d29:'Sótano',d30:'Sótano',d31:'Piso 4 o 2',d32:'Sótano',d33:'Piso 1',d34:'Piso 1',d35:'Penthouse',d36:'Estacionamiento subterráneo',d37:'Sótano 2 del estacionamiento',d38:'Piso 7',d39:'Sótano',d40:'Sin confirmar: 4 o 2',d41:'Piso 2, por fuera',d42:'Piso 1',d43:'Piso 1',d44:'Sin confirmar: 1 o 2',d45:'Piso 14',d46:'Piso 14',d47:'Piso 14 o uno abajo',d48:'Último piso',d49:'Uno abajo de la azotea',d50:'Piso 1',d51:'Piso 3',d52:'Piso 1',d53:'Piso 13',d54:'Sótano',d55:'Estacionamiento de abajo',d56:'Último nivel',d57:'Sótano',d58:'Piso 4 o 2',d59:'Sótano',d61:'Arriba, sin número',d62:'Fondo de la alberca',d63:'Bajo tierra',d66:'Último piso',d67:'Nivel de calle',d68:'Sótano',d69:'Nivel del agua',d70:'Piso 1'};
+/* INTERIORES. Niveles de abajo hacia arriba: [nombre, puertas, salto]. salto = 1 si entre este nivel y el anterior hay pisos que no se documentan; 2 = piso sin confirmar.
+   puertas: [id, lado]. Sin lado = ninguna guía dice en qué parte del piso está. */
+const I=[
+['Casino Heavenly Luck','F4',5.62,4.5,[['Estacionamiento subterráneo',[['d36','NO']]],['Piso 1, salón de juego',[['d70'],['d34','E']]],['Penthouse',[['d35','E']],1]],1,'La armería de la bóveda se alcanza por la entrada norte y el ala oeste. Al penthouse se sube por escaleras de emergencia o por el elevador del sótano, después de darle corriente.'],
+['Hospital Mirae','F5',5.7,5.5,[['Sótano 2, estacionamiento noroeste',[['d37','NO']]],['Sótano 1, morgue',[['d39'],['d68'],['k8']]],['Piso 1, vestíbulo',[]],['Piso 7, oficinas 701 a 712',[['d38'],['k7']],1]],2,'El estacionamiento tiene su propia escalera, en la caseta blanca con letrero P. Al piso 7 y a la morgue se llega por la escalera del vestíbulo.'],
+['Torres Netshin','G6',6.58,6.7,[['Piso 1, vestíbulo',[]],['Piso 14',[['d45'],['d46'],['d47']],1]],0,'Escalera del vestíbulo y luego la escalera oscura hasta el 14. Una guía pone la oficina de seguridad un piso abajo del elevador.'],
+['Torre DBN','G6',6.79,6.59,[['Piso 1',[]],['Piso 10, llega la primera cuerda',[],1],['Último piso',[['d48']],1]],0,'Escalera, cuerda al 10, un piso a pie y segunda cuerda. Una guía dice que el último es el 22.'],
+['Torre del banco Hanex','G6',6.97,6.75,[['Piso 1',[]],['Uno abajo de la azotea',[['d49']],1],['Azotea',[['s11']]]],2,'Elevador, escalera o tirolesa. Una guía dice que la guardia está en el piso 17. El sitio SAM de la azotea lo da una sola guía.'],
+['Hotel Lucera','H7',7.12,7.06,[['Piso 1, vestíbulo',[]],['Descanso 12',[],1],['Piso 13, suite 703',[['d53'],['k9']]]],0,'Sube por la escalera o por la tirolesa del elevador y pasa las escaleras de incendio, a la derecha.'],
+['Centro comercial NuriGO','H6',7.25,6.25,[['Último nivel, perros robot',[['d56']]],['Estacionamiento de abajo, laboratorio DRC',[['d55']]],['Galería comercial',[]],['Calle',[]]],3,'Baja por la cuerda del tragaluz, cruza la galería y toma la escalera eléctrica. Ninguna guía dice cuál de los dos niveles de abajo queda más hondo.'],
+['Departamentos NuriGO oeste','G6',6.68,6.2,[['Piso 1',[]],['Piso 3',[['d51']],1]],0,'Escalera sur, la de barandal rojo, hasta el descanso 3.'],
+['Molino de arroz','D8',3.68,8.33,[['Bajo tierra',[['d26']]],['Piso 1, nave de empaque 04',[]],['Arriba, pasarela de Grain Silo',[['d24'],['k15'],['k16']]],['Lo más alto',[['d23']],1],['Piso sin confirmar',[['d25'],['k14']],2]],1,'A la oficina del capataz se sube por la escalera de metal, a la derecha de la cortina 04. El laboratorio de explosivos aparece arriba en dos guías y bajo tierra en otras dos.'],
+['Oficinas sur del molino','D8',3.78,8.62,[['Piso 1',[]],['Arriba',[['d27']]]],0,'Entra a nivel de piso y sube por la escalera de madera a la puerta Storage.'],
+['Complejo Administrativo 2','B5',1.38,5.95,[['Piso 1',[]],['Piso 2',[['d13']]],['Piso sin confirmar',[['d14']],2]],0,'Puerta norte, escalera del fondo y a la izquierda. Ninguna guía dice el piso de la sala de servidores.'],
+['Búnker de Chang-san','B6',1.24,6.4,[['Fondo del búnker',[['d17']]],['Armería, sótano 2 según una guía',[['d15'],['d16']]],['Superficie, puerta 01',[]]],2,'Baja todas las escaleras hasta la puerta blindada. La armería pide tarjeta y un código de seis dígitos.'],
+['Taller de reparación','B5',1.18,5.79,[['Piso 1',[]],['Piso 2',[['d12','O']]]],0,'Entra por el sur, bajo la manta roja, y sube la escalera de metal.'],
+['La Ciudadela','B3',1.88,3.65,[['Bajo tierra',[['d6','E']]],['Piso 1',[['d3','S'],['d4'],['k10']]],['Piso 2',[['d1','NO'],['d5','S']]],['Azotea',[]],['Piso sin confirmar',[['d2'],['k11'],['k12'],['k13']],2]],1,'El ala este tiene su propia entrada, por una caseta afuera. Desde la azotea se baja un nivel al control secundario.'],
+['Centro de reeducación','B7',1.65,7.38,[['Sótano, celdas',[['d20']]],['Piso 1',[['d19','E']]]],1,'El anexo está pasando el vestíbulo. La bodega del sótano pide bajar dos palancas primero.'],
+['Escuela Haksan','B7',1.92,7.16,[['Piso 1',[]],['Piso 2',[['d18','N'],['k17']]]],0,'Escaleras de concreto por fuera, al oeste, y pasarela hacia el norte.'],
+['Reactor 02','H4',7.95,4.27,[['Fondo de la alberca',[['d62']]],['Entrada',[]],['Arriba, sala de control',[['d61']]],['Techo',[],1]],1,'A la sala de control se sube por la escalera oscura. A la alberca se llega por las escaleras de afuera, cruzando el techo.'],
+['Gangbyeon B','G7',6.84,7.97,[['Piso 1',[['d43']]],['Piso sin confirmar',[['d44']],2]],0,'Puertas dobles de vidrio. Del depósito, dos guías dicen el piso de la entrada y otra, un piso arriba.'],
+['Edificio de antenas','F7',5.05,7.0,[['Piso 1',[]],['Piso 4, según una guía',[['d40']],1]],0,'Escalera desde la planta baja y puerta con lector de tarjeta. Dos guías dicen que solo está un piso arriba.'],
+['Radio Haejeok','D6',3.58,6.81,[['Piso 1',[]],['Arriba',[['d22']]]],0,'Escalera de concreto en el lado este.'],
+['Complejo Hanwoori','G7',6.95,7.36,[['Piso 1',[['d52']]],['Último piso',[['d66']],1]],0,'Entrada norte y puerta de atrás, a la izquierda, para el archivo. A la oficina del director se sube por elevador.'],
+['Estación de tren','E5',4.95,5.07,[['Sótano',[['d32']]],['Piso 1',[]]],1,'Puerta verde y escaleras abajo, junto a los bomberos de Cheongun.'],
+['Goh24','F7',5.77,7.84,[['Piso 1, súper',[]],['Piso 2',[['d41']]]],0,'Se sube por la escalera verde de afuera.'],
+['Gasolinera de la obra','H7',7.41,7.44,[['Sótano',[['d54']]],['Piso 1, tienda',[]]],1,'Cruza la tienda, sal por atrás y baja.']
+];
+[['d9','Comisaría de Tong-il','k1'],['d10','Comisaría de Pyonghwa','k2',1],['d30','Comisaría de Cheongun','k3'],['d57','Comisaría de NuriGO','k4']].forEach(([d,n,k,b])=>I.push([n,0,0,0,[['Sótano, celdas',[[d]]],['Piso 1, recepción',b?[[k]]:[]]].concat(b?[]:[['Arriba, oficinas',[[k]]]]),1,'Baja por las escaleras junto a la recepción. La armería está al lado de las celdas.']));
+[['d28','Bomberos de Imjin'],['d31','Bomberos de Cheongun','k5','Piso 2, sala de reuniones'],['d58','Bomberos de NuriGO','k6','Piso 2, baño y sala de reuniones']].forEach(([d,n,k,p])=>I.push([n,0,0,0,k?[['Piso 1, cochera',[]],[p,[[k]]],['Piso 3, gimnasio',[]],['Piso 4, bodega',[[d]]]]:[['Piso 1, cochera',[]],['Arriba, bodega',[[d]],1]],0,'Sube y sigue el pasillo de franjas rojas y amarillas; es la puerta café junto a la escalera. '+(k?'Una guía da la ruta completa hasta el piso 4; otras ponen la bodega en el piso 2.':'Ninguna guía abrió la bodega de esta estación.')]));
+[['d29','Armería de Cheongun'],['d59','Armería de Songdo']].forEach(([d,n])=>I.push([n,0,0,0,[['Sótano, casilleros',[[d]]],['Piso 1, tienda',[]]],1,'Baja por la escalera de la tienda y sigue hasta el cuarto de los casilleros verdes.']));
+[['d8','Mercado negro de Hanrim'],['d21','Mercado negro de Deadtown']].forEach(([d,n])=>I.push([n,0,0,0,[['Sótano, casilleros',[[d]]],['Piso 1, tienda',[]]],1,'Pasa al cuarto de atrás y baja. Son dos casilleros y cada llave abre uno.']));
+const S=[
+['s1','SAM Chang-san norte','B5',1.03,5.67,2,'Uno de los tres de la base.'],['s2','SAM Chang-san este','B5',1.81,5.9,2,'Uno de los tres de la base.'],['s3','SAM Chang-san sur','B6',1.0,6.1,2,'Uno de los tres de la base.'],
+['s4','SAM Deadtown','B7',1.27,7.6,1,'Al oeste del pueblo.'],['s5','SAM Imjin oeste','C8',2.9,8.12,1,'Junto al río, al oeste de los campos.'],
+['s6','SAM Cheongun norte','E4',4.92,4.2,1,'Al norte de la aldea, cerca de la orilla.'],['s7','SAM entre Cheongun y el hospital','F5',5.26,5.3,1,'Al sur de la autopista 1.'],
+['s8','SAM NuriGO noroeste','G5',6.75,5.95,2,'Al noroeste del centro comercial. Es el más cercano a NuriGO en dos guías.'],['s9','SAM NuriGO oeste','G6',6.44,6.5,1,'Entre NuriGO oeste y La Red.'],
+['s10','SAM La Red oeste','G7',6.5,7.05,2,'Dentro de La Red, lado oeste.'],['s11','SAM banco Hanex','H6',7.07,6.97,2,'Una guía lo pone en la azotea de la torre Hanex.'],
+['s12','SAM estadio norte','G7',6.07,7.4,2,'Al norte del estadio Wolves.'],['s13','SAM estadio sur','F8',5.6,8.05,1,'Al suroeste del estadio.'],['s14','SAM River Heights','G7',6.88,7.88,1,'Al norte de River Heights, junto al complejo Echo.'],
+['s15','SAM reactor','H4',7.73,4.63,1,'Al oeste del reactor. Lleva máscara.'],['s16','SAM Songdo','I7',8.4,7.3,2,'Al este del muelle, cerca del agua.'],['s17','SAM Isla Sur','H8',7.73,8.77,2,'Campamento con torre de vigilancia. El lanzador está en el camino.']
+];
+/* servicios: las guías dan el cuadrante; el lugar dentro de él lo acomoda la página */
+const SV=[['pol','Comisaría','D3*d9 C5*d10 F4*d30 H5*d57 G7=6.44,7.6',2],['fue','Bomberos','D8*d28 E4*d31 H6*d58 C2 C5 C6',2],['cli','Clínica','D3 C4 B5 F4 D5 E7 F7',2],['cli','Clínica','B7 H5',1],['gas','Gasolinera','D2 D4 C5 B6 B7 D8 E9 E4 G4 G6 H5 D6 F6 F7 F8 H7=7.41,7.44 I6',1],['mar','Gasolinera de lanchas','C2 F4 I4 I7 G8 G9',1],['uav','Torre UAV','B3 B5 B7 D7 D8 E4 G4 G5 H4 H5 E6 F8 H8 I7',1]];
+const E=[
+['Almacenes Jayon','B2',1.27,2.64,2],['Presa Revolución','D3',3.49,3.25,2],['Patio de la prisión','C3',2.41,3.32,2],['Tong-il, dentro','D4',3.76,4.14,2],['Tong-il suroeste','D4',3.38,4.36,2],['Cruce ruso este','G4',6.41,4.74,2],['Pyonghwa','C4',2.9,4.9,2],['Afueras de Cheongun','E4',4.57,4.96,2],['Cheongun suroeste','E5',4.64,5.32,2],['Hospital, cruce sur','G5',6.35,5.96,2],['Chang-san norte','B5',1.33,5.15,2],['Chang-san, camino del río','C5',2.33,5.54,2],['Chang-san este','C5',2.3,5.92,2],['Chang-san sureste','B6',1.81,6.05,2],['Chang-san sur','B6',1.15,6.27,2],['Suburbio de Imjin','D6',3.75,6.13,2],['Suburbio, lado oeste','C6',2.6,6.3,2],['Deadtown norte','C6',2.16,6.5,2],['Campos de Imjin noreste','D7',3.94,7.2,2],['NuriGO norte','H5',7.18,5.95,2],['NuriGO este','H6',7.35,6.15,2],['Pico Cheonwang noreste','F6',5.59,6.45,2],['Deadtown, camino principal','B7',1.56,7.56,2],['Mujin norte','E5',4.8,5.94,2],['Mujin, casas del camino','E6',4.84,6.12,2],['Cruce de la clínica','E7',4.5,7.5,1,1],['Cresta Daesong','E7',4.92,7.86,2],['Zona en construcción','H6',7.37,6.85,2],['Junto a las antenas','F6',5.18,6.86,2],['Deadtown oeste','B7',1.2,7.35,2],['Estadio noreste','G7',6.31,7.33,2],['Junto al estadio','G7',6.2,7.85,2],['Estadio sur','G7',6.35,7.95,2],['Estadio suroeste','F8',5.75,8.43,2],['Muelle de Songdo','I7',8.73,7.54,2],['Punta del muelle','I7',8.96,7.42,2],['River Heights suroeste','F8',5.8,8.87,2],
+['Final: extremo norte','C1',2.03,1.42,2,0,1],['Final: playa al sur de Songdo','I7',8.3,7.95,1,0,1],['Final: orilla sur del río','H9',7.73,9.38,2,0,1]
+];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DANGER=['Sin dato','Bajo','Medio','Alto','Crítico','Extremo'],DCOL=['#a3cfca','#8fe8c0','#ffe08a','#ffae6b','#ff7d7d','#ff7fd0'];
+const TY={z:{n:'Zonas',s:'Zona',c:'#7ff0e0'},l:{n:'Lugares',s:'Lugar',c:'#bfe6ff'},d:{n:'Puertas',s:'Puerta con llave',c:'#ffd166'},s:{n:'SAM',s:'Sitio SAM',c:'#ff7a66'},e:{n:'Extracciones',s:'Extracción',c:'#9df07a'},v:{n:'Servicios',s:'Servicio',c:'#c9b8ff'},k:{n:'Llaves',s:'Donde aparece una llave',c:'#7cc4ff'},b:{n:'Interiores',s:'Vista por pisos',c:'#ffffff'}};
+const P=[];
+K.forEach(r=>P.push({t:'k',id:r[0],n:r[1],g:r[2],x:r[3],y:r[4],piso:r[5],c:r[6],o:r[7],d:r[8]}));
+Z.forEach(r=>P.push({t:'z',id:r[0],n:r[1],en:r[2],g:r[3],x:r[4],y:r[5],k:r[6],c:2,d:r[7]}));
+L.forEach(r=>P.push({t:'l',id:r[0],n:r[1],en:r[2],g:r[3],x:r[4],y:r[5],c:r[6],ctr:r[7],d:r[8]}));
+D.forEach(r=>P.push({t:'d',piso:PISO[r[0]],id:r[0],n:r[1],en:r[2],g:r[3],x:r[4],y:r[5],k:r[6],c:r[7],d:r[8],$:r[9]}));
+S.forEach(r=>P.push({t:'s',id:r[0],n:r[1],g:r[2],x:r[3],y:r[4],c:r[5],d:r[6]}));
+E.forEach((r,i)=>P.push({t:'e',id:'e'+(i+1),n:r[0],g:r[1],x:r[2],y:r[3],c:r[4],ctr:r[5],fin:r[6],d:r[6]?'Extracción final. Aparece una sola cuando cierran las normales, y su lugar cambia en cada partida.':'Punto posible. Abren unas tres por partida: busca el humo verde en tu mapa.'}));
+
+
+/* TERRENO: esquema propio, trazado a mano con pocos puntos y luego suavizado */
+const curve=(p,closed,n)=>{const o=[],m=p.length,at=i=>closed?p[(i+m)%m]:p[Math.max(0,Math.min(m-1,i))];for(let i=0;i<(closed?m:m-1);i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2);for(let j=0;j<n;j++){const t=j/n,q=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);o.push([q(0),q(1)])}}if(!closed)o.push(p[m-1]);return o};
+const BOUND=curve([[1.9,.35],[2.3,.5],[2.45,1.6],[3.4,2.5],[4.1,3.3],[4.6,3.95],[5.4,3.85],[6.2,4.1],[6.9,4.45],[7.4,4.15],[8,3.75],[8.9,3.85],[9.5,4.7],[9.65,6.5],[9.6,9.75],[7,9.85],[4,9.75],[1.3,9.45],[.7,8.4],[.55,7],[.4,5.6],[.7,4.3],[.95,2.8],[1.35,1.5]],1,3);
+const LAND=curve([[1.8,.2],[2.1,.6],[2.15,1.8],[3.2,2.6],[3.75,3.3],[3.95,4],[4.35,4.3],[5,4.05],[6,4.3],[6.6,4.75],[7.35,4.85],[7.55,4.3],[8,4],[8.55,4.1],[8.75,4.6],[8.5,5.2],[8.25,5.6],[8.3,6.3],[8.6,6.9],[8.55,7.7],[8.35,8.2],[8.6,9],[8.7,10],[1,10],[.2,8],[.1,5],[.6,3],[1.2,1.2]],1,3);
+const RIV=[{w:.2,p:[[4.35,4.25],[3.75,4.7],[3.4,5.4],[3.05,6],[3.1,6.7],[2.75,7.3],[2.65,8],[2,8.45],[1.2,8.35],[.3,8.75]]},{w:.12,p:[[2.65,8],[3.1,8.95],[4,9.05],[4.9,9.45],[5.8,9.2],[6.6,9.35],[7.4,9.15],[8.6,9.3]]},{w:.09,p:[[5.8,9.2],[6.3,8.65],[7,8.35],[7.6,8.1],[8.6,8.1]]}];RIV.forEach(v=>v.p=curve(v.p,0,4));
+const ISL=[[8.62,5.78,.12],[8.72,6.06,.09]];
+const segD=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+const sd=(poly,x,y)=>{let d=9,ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];d=Math.min(d,segD(x,y,a,b));if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins?d:-d};
+const waterX=(x,y)=>{let w=-sd(LAND,x,y);for(const r of RIV)for(let i=1;i<r.p.length;i++)w=Math.max(w,r.w-segD(x,y,r.p[i-1],r.p[i]));for(const s of ISL)w=Math.min(w,Math.hypot(x-s[0],y-s[1])-s[2]);return w};
+const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+const noise=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,s=u*u*(3-2*u),t=v*v*(3-2*v);return (hash(a,b)*(1-s)+hash(a+1,b)*s)*(1-t)+(hash(a,b+1)*(1-s)+hash(a+1,b+1)*s)*t};
+const HILL=[[5,6.85,.62,.75],[4.75,7.65,.22,.45],[4.35,6,.2,.45],[2,3.5,.24,.8],[.7,6.2,.42,.5],[1.1,6.55,.16,.35],[.8,4.4,.3,.5],[1.4,2.4,.22,.5],[4.6,8.6,.2,.5],[7.5,8.7,.17,.3],[2.2,9.2,.22,.6],[6.6,9.65,.2,.5],[5.4,5.95,.14,.4],[2.15,7.5,.08,.3]];
+const FLAT=[[2.05,3.5,.62,.24],[1.4,5.85,.4,.1],[5,6.87,.14,.58],[3.4,7.8,.7,.03],[6.8,6.6,1.1,.05],[8.05,4.5,.5,.05],[5.3,4.6,.6,.04],[5.85,5.45,.3,.09]];
+const hgtX=(x,y,wt)=>{let h=.035+.1*noise(x*2.3+4,y*2.3)*noise(x*.9,y*.9+7)+.03*noise(x*7,y*7);for(const g of HILL)h+=g[2]*Math.exp(-((x-g[0])**2+(y-g[1])**2)/(g[3]*g[3]));for(const f of FLAT){const d=Math.hypot(x-f[0],y-f[1])/f[2],k=d<1?1:Math.max(0,1-(d-1)*2.4);h=h*(1-k)+f[3]*k}const w=-wt,s=Math.max(0,Math.min(1,w/.3));return h*s*s*(3-2*s)};
+/* malla única: relieve, agua y borde se leen de aquí */
+const G=300,GH=new Float32Array((G+1)**2),GB=new Float32Array((G+1)**2),GW=new Float32Array((G+1)**2);
+for(let j=0,q=0;j<=G;j++)for(let i=0;i<=G;i++,q++){const x=i/G*10,y=j/G*10,b=sd(BOUND,x,y);GB[q]=b;GW[q]=b>-.2?waterX(x,y):1;GH[q]=b>-.1?hgtX(x,y,GW[q]):0}
+const bil=(A,x,y)=>{const u=Math.max(0,Math.min(G-.001,x/10*G)),v=Math.max(0,Math.min(G-.001,y/10*G)),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=j*(G+1)+i;return a+b<1?A[q]+(A[q+1]-A[q])*a+(A[q+G+1]-A[q])*b:A[q+G+2]+(A[q+G+1]-A[q+G+2])*(1-a)+(A[q+1]-A[q+G+2])*(1-b)};
+const cub=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
+const bic=(A,x,y)=>{x=Math.max(0,Math.min(G-1e-3,x/10*G));y=Math.max(0,Math.min(G-1e-3,y/10*G));const i=x|0,j=y|0,u=x-i,v=y-j,a=Math.max(0,i-1),b=i+1,c=Math.min(G,i+2),R=q=>{const o=Math.max(0,Math.min(G,q))*(G+1);return cub(A[o+a],A[o+i],A[o+b],A[o+c],u)};return cub(R(j-1),R(j),R(j+1),R(j+2),v)};
+const hgt=(x,y)=>bic(GH,x,y),water=(x,y)=>bil(GW,x,y);
+/* acomodo de servicios dentro de su cuadrante */
+{let n=0;for(const [sv,nm,cs,c] of SV)for(const it of cs.split(' ')){const g=it.slice(0,2),m=it.match(/\*(.+)/),e=it.match(/=(.+),(.+)/);let x,y,ctr=0;
+ if(m){const d=P.find(p=>p.id===m[1]);x=d.x;y=d.y}else if(e){x=+e[1];y=+e[2]}else{ctr=1;const cx='ABCDEFGHIJ'.indexOf(g[0]),cy=+g[1];let b=-1e9;for(let i=1;i<14;i++)for(let j=1;j<14;j++){const X=cx+i/14,Y=cy+j/14,w=water(X,Y);if(sd(BOUND,X,Y)<.1)continue;if(sv==='mar'?w<.02:w>-.09)continue;let d=9,z=9;for(const p of P){const q=Math.hypot(p.x-X,p.y-Y);if(p.t==='z'||p.t==='l')z=Math.min(z,q);if(p.t!=='z')d=Math.min(d,q)}const v=Math.min(d,.24)*8-(sv==='mar'?Math.abs(w-.05)*6:z)-Math.hypot(i-7,j-7)*.02;if(v>b){b=v;x=X;y=Y}}if(x==null)continue}
+ P.push({t:'v',sv,id:'v'+(++n),n:nm,g,x:+x.toFixed(3),y:+y.toFixed(3),c,ctr,d:{pol:'En el sótano está la armería de policía.',fue:'Suele tener equipo contra radiación. Hay una bodega con llave en las de D8, E4 y H6.',cli:'Botín médico.',gas:'Combustible para vehículos.',mar:'Combustible para lanchas.',uav:'Actívala para ver enemigos cercanos en tu mapa.'}[sv]})}}
+I.forEach((b,i)=>{const d=b[1]?null:P.find(p=>p.id===b[4].flatMap(l=>l[1])[0][0]);P.push({t:'b',id:'b'+(i+1),n:b[0],g:d?d.g:b[1],x:d?d.x:b[2],y:d?d.y:b[3],c:2,lv:b[4],gr:b[5],d:b[6]})});
+const PISOS={b2:[7,'o más'],b3:[14,'o más'],b4:[22,'según una guía'],b5:[17,'según una guía'],b6:[13,'o más'],b8:[3,'o más']};
+const BY=Object.fromEntries(P.map(p=>[p.id,p])),INB={};P.filter(p=>p.t==='b').forEach(b=>b.lv.forEach(l=>l[1].forEach(d=>INB[d[0]]=b.id)));
+
+/* CÁMARA propia, así el trazo 2D y el 3D coinciden */
+const FOV=38*Math.PI/180,HOME={tx:5,ty:5.7,th:.0,ph:.86,r:14.6,hy:.1};
+const cam={...HOME},goal={...HOME};
+let W=1,H=1,B={},MINZ=.05;const WFOV=62*Math.PI/180,walk={on:false,x:5,y:5,h:.5,th:0,ph:.2,sp:1,keys:{}};let bv=null;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const home=()=>({...HOME,r:W/H<1.05?14.6*Math.min(1.75,1.12/(W/H)):14.6});
+function axes(e,th,ph,fov){const sp=Math.sin(ph),cp=Math.cos(ph),st=Math.sin(th),ct=Math.cos(th);return {f:[-st*cp,-sp,-ct*cp],r:[ct,0,-st],u:[-st*sp,cp,-ct*sp],e,k:H/2/Math.tan(fov/2)}}
+const mapB=c=>{MINZ=Math.max(.004,Math.min(.05,c.r*.03));const q=axes(0,c.th,c.ph,FOV);q.e=[c.tx-5-q.f[0]*c.r,c.hy-q.f[1]*c.r,c.ty-5-q.f[2]*c.r];if(c.r<4){const x=q.e[0]+5,y=q.e[2]+5;if(x>0&&x<10&&y>0&&y<10)q.e[1]=Math.max(q.e[1],floorAt(x,y)+.02+c.r*.03)}return q};
+const hyOf=c=>mix(.1,Math.max(0,terr(c.tx,c.ty)),Math.max(0,Math.min(1,(7-c.r)/4.5)));
+const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10)},mix=(a,b,t)=>a+(b-a)*t;
+function basis(){if(walk.on){MINZ=.006;B=axes([walk.x-5,walk.h,walk.y-5],walk.th,walk.ph,WFOV);return}
+ if(!bv){B=mapB(cam);return}
+ /* del mapa al edificio: mismo mundo, misma cámara */
+ const e=ease(bv.t/.58),K=bv.k,c=mapB(cam),z=axes(0,bv.th,bv.ph,FOV),D=bv.r*K,off=W<560?-.62:0,tg=[bv.x-5,bv.g+K*(bv.mid+(W<560?.3:0)),bv.y-5];
+ const ox=(bv.ox+off)*K,oy=bv.oy*K,T=tg.map((v,i)=>v+z.r[i]*ox+z.u[i]*oy);
+ if(e>=1){MINZ=.05*K;B=z;B.e=T.map((v,i)=>v-z.f[i]*D);return}
+ const th=mix(near2(bv.th,cam.th),bv.th,e),ph=mix(cam.ph,bv.ph,e),d=Math.exp(mix(Math.log(cam.r),Math.log(D),e)),l=1-(d-D)/Math.max(1e-6,cam.r-D),m=cam.r>D*1.3?Math.max(0,Math.min(1,l)):e;
+ B=axes(0,th,ph,FOV);B.e=[c.e[0]+c.f[0]*cam.r,cam.hy,c.e[2]+c.f[2]*cam.r].map((v,i)=>mix(v,T[i],m)-B.f[i]*d);MINZ=Math.max(.05*K,Math.min(.05,d*.03))}
+const proj=(x,h,y)=>{const a=x-5-B.e[0],b=h-B.e[1],c=y-5-B.e[2],z=a*B.f[0]+b*B.f[1]+c*B.f[2];if(z<MINZ)return null;return [W/2+(a*B.r[0]+b*B.r[1]+c*B.r[2])/z*B.k,H/2-(a*B.u[0]+b*B.u[1]+c*B.u[2])/z*B.k,z]};
+const ray=(px,py)=>{const a=(px-W/2)/B.k,b=-(py-H/2)/B.k;return [0,1,2].map(i=>B.f[i]+B.r[i]*a+B.u[i]*b)};
+const terr=(x,y)=>x>0&&x<10&&y>0&&y<10?hgt(x,y):0;
+function ground(px,py){const d=ray(px,py),X=t=>B.e[0]+d[0]*t+5,Y=t=>B.e[2]+d[2]*t+5,Z=t=>B.e[1]+d[1]*t;let t=0,p=0;for(let i=0;i<600;i++){p=t;t+=.01+t*.012;if(Z(t)<-.5)return null;if(Z(t)<1.3&&Z(t)<=terr(X(t),Y(t))){for(let j=0;j<18;j++){const m=(p+t)/2;if(Z(m)<=terr(X(m),Y(m)))t=m;else p=m}const x=X(t),y=Y(t);return sd(BOUND,x,y)>0?{x,y}:null}if(t>60)return null}return null}
+/* primer edificio que toca el rayo */
+function pickB(px,py){const d=ray(px,py);let t=0;for(let i=0;i<1400;i++){t+=.004+t*.0022;const x=B.e[0]+d[0]*t+5,y=B.e[2]+d[2]*t+5,h=B.e[1]+d[1]*t;if(h>1.4){if(d[1]>=0)return null;continue}if(x<0||x>10||y<0||y>10){if(t>30)return null;continue}const f=inFP(x,y);if(f&&h<=f.h)return f;if(h<hgt(x,y))return null}return null}
+
+/* MUNDO: edificios, calles y bosque generados aquí. Nada viene de archivos del juego. */
+const FP=[],HASH={},ROADS=[];
+const cellOf=(x,y)=>Math.floor(x*4)+','+Math.floor(y*4);
+const nearFP=(x,y)=>{const r=[],i=Math.floor(x*4),j=Math.floor(y*4);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const q=HASH[(i+a)+','+(j+b)];if(q)r.push(...q)}return r};
+const addFP=(x,y,w,l,a,h)=>{const f={x,y,w,l,s:Math.sin(a),c:Math.cos(a),r:Math.hypot(w,l),h};FP.push(f);(HASH[cellOf(x,y)]=HASH[cellOf(x,y)]||[]).push(f)};
+const inFP=(x,y,m=0)=>nearFP(x,y).find(f=>{const dx=x-f.x,dy=y-f.y;return Math.abs(dx*f.c+dy*f.s)<f.w+m&&Math.abs(-dx*f.s+dy*f.c)<f.l+m});
+const roadD=(x,y)=>{let d=9;for(const r of ROADS)if(x>r.b[0]-.1&&x<r.b[2]+.1&&y>r.b[1]-.1&&y<r.b[3]+.1)for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i];if((x<a[0]-.15&&x<b[0]-.15)||(x>a[0]+.15&&x>b[0]+.15)||(y<a[1]-.15&&y<b[1]-.15)||(y>a[1]+.15&&y>b[1]+.15))continue;d=Math.min(d,segD(x,y,a,b)-r.w)}return d};
+const deck=(x,y)=>water(x,y)>-.035&&roadD(x,y)<.012?.05:0;
+const floorAt=(x,y)=>Math.max(hgt(x,y),deck(x,y));
+function world(T){
+ const F=[],FC=[],FU=[],Ln=[],LC=[],Hd=[],HC=[],TR=[],TC=[];
+ const K=[.42,.95,.88],KH=[.75,1,.96];
+ const seg=(P1,C1,a,b,c,k,k2)=>{P1.push(...a,...b);C1.push(c[0]*k,c[1]*k,c[2]*k,c[0]*k2,c[1]*k2,c[2]*k2)};
+ const line=(a,b,c=K,k=1,k2=k)=>seg(Ln,LC,a,b,c,k,k2),fine=(a,b,c=K,k=1,k2=k)=>seg(Hd,HC,a,b,c,k,k2);
+ let sd0=7;const rnd=()=>{sd0=(sd0*16807)%2147483647;return sd0/2147483647};
+ const tri=(a,b,c,s,u)=>{F.push(...a,...b,...c);for(let i=0;i<3;i++)FC.push(.035*s,.2*s,.205*s);FU.push(...(u||[-1,-1,0,-1,-1,0,-1,-1,0]))};
+ const quad=(a,b,c,d,s,win,h)=>{const L=Math.hypot(a[0]-b[0],a[2]-b[2]),e=win?rnd()*90+1:0,u=win?[0,0,e,L,0,e,L,h,e]:0,v=win?[0,0,e,L,h,e,0,h,e]:0;tri(a,b,c,s,u);tri(a,c,d,s,v)};
+ const prism=(pts,g0,h,o={})=>{const c=o.c||K,k=o.k??.75,put=o.hi?line:fine,n=pts.length,lo=pts.map(p=>[p[0]-5,g0-(o.dig??.05),p[1]-5]),b0=pts.map(p=>[p[0]-5,g0,p[1]-5]),hi=pts.map(p=>[p[0]-5,g0+h,p[1]-5]);
+  for(let i=0;i<n;i++){const j=(i+1)%n;quad(b0[i],b0[j],hi[j],hi[i],.75+.5*((i%4)/3),o.win,h);if(!o.up)quad(lo[i],lo[j],b0[j],b0[i],.6);put(hi[i],hi[j],c,k);put(b0[i],hi[i],c,k*.3,k)}
+  if(!o.open){for(let i=1;i<n-1;i++)tri(hi[0],hi[i],hi[i+1],1.55);if(n===4&&h>.03){const m=[0,1,2,3].map(i=>(hi[0][i]+hi[2][i])/2),R=Math.hypot(hi[0][0]-m[0],hi[0][2]-m[2]),e=Math.min(.16,.0045/R),q=hi.map(p=>[p[0]+(m[0]-p[0])*e,p[1]+.0006,p[2]+(m[2]-p[2])*e]);for(let i=0;i<4;i++)fine(q[i],q[(i+1)%4],c,k*.55)}}};
+ const corners=(x,y,w,l,a)=>{const s=Math.sin(a),o=Math.cos(a);return [[-w,-l],[w,-l],[w,l],[-w,l]].map(p=>[x+p[0]*o-p[1]*s,y+p[0]*s+p[1]*o])};
+ const box=(x,y,w,l,h,a=0,o={})=>{const g0=(o.g??hgt(x,y))+(o.z||0);prism(corners(x,y,w,l,a),g0,h,{win:h>.022,...o});if(!o.nofp)addFP(x,y,w,l,a,g0+h)};
+ const house=(x,y,w,l,h,a)=>{const g0=hgt(x,y),q=corners(x,y,w,l,a);prism(q,g0,h,{win:1,open:1,k:.55});const s=Math.sin(a),o=Math.cos(a),t=g0+h,r=t+Math.min(w,l)*.75,A=[x-o*w-5,r,y-s*w-5],D=[x+o*w-5,r,y+s*w-5],p=q.map(e=>[e[0]-5,t,e[1]-5]);
+  quad(p[0],p[1],D,A,1.7);quad(p[2],p[3],A,D,1.25);tri(p[3],p[0],A,1);tri(p[1],p[2],D,1);fine(A,D,K,.75);for(const [e,f] of [[p[0],A],[p[3],A],[p[1],D],[p[2],D]])fine(e,f,K,.45);addFP(x,y,w,l,a,r)};
+ const cyl=(x,y,r,h,n=12,o={})=>{const g0=(o.g??hgt(x,y))+(o.z||0);prism(Array.from({length:n},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832)]),g0,h,o);if(!o.nofp)addFP(x,y,r*.8,r*.8,0,g0+h)};
+ const vault=(x,y,w,l,h,a=0)=>{const g0=hgt(x,y),s=Math.sin(a),o=Math.cos(a),P1=(u,v,z)=>[x+u*o-v*s-5,g0+z,y+u*s+v*o-5];let q=null;for(let i=0;i<=8;i++){const t=i/8*Math.PI,u=-w*Math.cos(t),z=h*Math.sin(t),A=P1(u,-l,z),D=P1(u,l,z);if(q){quad(q[0],q[1],D,A,.9+.7*Math.sin(t));fine(q[0],A,KH,.8);fine(q[1],D,KH,.8);if(i%2===0)fine(A,D,K,.4)}q=[A,D]}addFP(x,y,w,l,a,g0+h)};
+ const mast=(x,y,h,w=.012,g)=>{const g0=g??hgt(x,y),q=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<4;i++){const A=q[i],D=q[(i+1)%4];line([x+A[0]*w-5,g0,y+A[1]*w-5],[x-5,g0+h,y-5],KH,.8);for(let j=0;j<5;j++){const f=1-j/5,e=1-(j+1)/5;fine([x+A[0]*w*f-5,g0+h*j/5,y+A[1]*w*f-5],[x+D[0]*w*e-5,g0+h*(j+1)/5,y+D[1]*w*e-5],K,.6)}}};
+ const loop=(x,y,rx,ry,z,o={})=>{const n=o.n||36,p=i=>{const t=i/n*6.2832,X=rx*Math.cos(t),Y=ry*Math.sin(t),a=o.a||0;return [x+X*Math.cos(a)-Y*Math.sin(a)-5,(o.g??hgt(x,y))+z,y+X*Math.sin(a)+Y*Math.cos(a)-5]};for(let i=0;i<n;i++)line(p(i),p(i+1),o.c||KH,o.k??.8)};
+ const wall=(p,h)=>{for(let i=0;i<p.length;i++){const A=p[i],D=p[(i+1)%p.length],n=Math.ceil(Math.hypot(A[0]-D[0],A[1]-D[1])/.12);for(let j=0;j<n;j++){const f=t=>[A[0]+(D[0]-A[0])*t,A[1]+(D[1]-A[1])*t],u=f(j/n),v=f((j+1)/n),a=[u[0]-5,hgt(...u),u[1]-5],b=[v[0]-5,hgt(...v),v[1]-5];if(j===(n>>1)&&i%2===0)continue;quad([a[0],a[1]-.03,a[2]],[b[0],b[1]-.03,b[2]],[b[0],b[1]+h,b[2]],[a[0],a[1]+h,a[2]],1.1);line([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],KH,.85);fine(a,[a[0],a[1]+h,a[2]],KH,.5);addFP((u[0]+v[0])/2,(u[1]+v[1])/2,Math.hypot(u[0]-v[0],u[1]-v[1])/2,.006,Math.atan2(v[1]-u[1],v[0]-u[0]),a[1]+h)}}};
+ const sq=(x,y,w,l)=>[[x-w,y-l],[x+w,y-l],[x+w,y+l],[x-w,y+l]];
+ /* calles */
+ const road=(p,w=.014,main=0)=>{p=curve(p,0,3);const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);ROADS.push({p,w,b:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]});p=curve(p,0,2);let q=null,t=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.max(1,Math.ceil(L/.05)),nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;for(let j=i>1?1:0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n,z=Math.max(hgt(x,y),water(x,y)>-.035?.05:0)+.004,v=[-1,1,0].map(s=>[x+nx*w*s-5,z,y+ny*w*s-5]);if(q){const put=main?line:fine;put(q[0],v[0],KH,main?.8:.55);put(q[1],v[1],KH,main?.8:.55);if(++t%2)fine(q[2],v[2],K,.5);if(water(x,y)>-.02){quad(q[0],q[1],v[1],v[0],1.4);if(t%3===0)line(v[2],[v[2][0],-.03,v[2][2]],K,.5,.1)}}q=v}}};
+ const FRE=[[4.1,5.5],[4.38,5.12],[4.72,4.98],[5.6,5.01],[6.6,5.23],[7.42,5.56],[7.78,6],[7.86,7],[7.86,8],[8.12,9.6]];
+ road(FRE,.032,1);road([[4.6,3.9],[4.6,4.98]],.018,1);road([[2.15,6.6],[2.7,7],[3.05,7.25],[3.75,7.6],[4.3,7.2]],.016,1);
+ road([[2.1,1.2],[2.15,2.2],[3.1,2.75],[3.5,3.3],[3.55,4],[3,4.7],[2.4,5.5],[2.15,6.6],[1.6,7.5],[1.1,8.05]]);road([[.55,5.1],[1.7,5.2],[2.35,5.55]]);road([[4.1,5.5],[3.85,6],[3.85,6.9],[4.3,7.2],[4.9,7.7],[4.9,9.3]]);road([[4.3,7.2],[4,7.9],[3.3,8.75]]);road([[3.3,8.75],[4.4,8.7],[5.6,8.8],[6.4,8.45]]);road([[4.6,5],[4.5,5.7],[5.2,6.3],[6.1,6.7],[7.7,7]]);road([[7.75,5.9],[7.95,5.1],[8.05,4.8]]);road([[8.2,5.7],[8.22,7.9]]);road([[8.3,7.4],[8.98,7.42]],.02);road([[2.7,3.5],[3.1,3.9],[3.5,3.9]]);road([[1.7,5.2],[1.55,5.75],[1.5,6.3]]);road([[6.1,6.7],[6.05,7.35],[6.4,7.9],[7.75,7.75]]);road([[6.4,7.9],[6.4,8.45],[7.3,8.6],[7.95,8.9]]);road([[2.15,6.6],[1.95,7.4],[1.75,7.9]],.012);road([[7.1,5.45],[7.12,7.6]],.013);
+ /* edificios con nombre: volúmenes genéricos */
+ wall(sq(2.12,3.6,.62,.45),.07);wall(sq(1.9,3.65,.26,.29),.09);box(1.88,3.65,.13,.17,.13,0,{hi:1,c:KH});box(1.88,3.65,.05,.05,.22,0,{hi:1,c:KH,nofp:1});for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){box(2.12+i*.6,3.6+j*.43,.018,.018,.11,0,{hi:1,c:KH})}
+ for(let i=0;i<3;i++)for(let j=0;j<4;j++)box(2.34+i*.13,3.32+j*.15,.045,.055,.035,0);
+ for(let i=0;i<4;i++)vault(1.62+i*.1,5.56+i*.085,.034,.055,.045,.75);box(1.38,5.95,.075,.06,.075,.1,{hi:1,c:KH});box(1.2,5.8,.05,.035,.05,.1);box(1.24,6.4,.09,.12,.03,.2,{hi:1,c:KH});mast(1.3,5.72,.2);
+ for(const s of [-1,1])line([1.05-5,hgt(1.05,5.4)+.006,5.4+s*.03-5],[1.78-5,hgt(1.78,6.12)+.006,6.12+s*.03-5],KH,.8);
+ box(3.68,8.33,.085,.2,.12,.05,{hi:1,c:KH});box(3.7,8.22,.03,.03,.17,.05,{hi:1,c:KH,nofp:1});box(3.78,8.62,.05,.04,.05,.05);for(let i=0;i<4;i++)cyl(3.86,8.18+i*.1,.04,.17,14,{hi:1,c:KH});
+ box(5.65,4.51,.17,.1,.09,.08,{hi:1,c:KH});box(5.63,4.46,.06,.05,.18,.08,{hi:1,c:KH,nofp:1});
+ box(5.68,5.51,.065,.15,0.1015,.5,{hi:1,c:KH});box(5.77,5.46,.12,.045,0.0725,.5,{hi:1,c:KH});box(4.95,5.07,.1,.035,.045,.05,{hi:1,c:KH});
+ box(5.05,7.0,.05,.06,.07,0,{hi:1,c:KH});for(const [x,y,h] of [[4.97,6.84,.38],[5.08,6.8,.26],[4.9,6.92,.2]])mast(x,y,h,.022);
+ for(const [x,y] of [[7.95,4.27],[8.1,4.52]]){cyl(x,y,.085,.12,20,{hi:1,c:KH});cyl(x,y,.05,.17,20,{hi:1,c:KH,nofp:1})}for(const [x,y] of [[8.4,4.36],[8.47,4.56]])cyl(x,y,.06,.26,18,{hi:1,c:KH});box(8.0,4.75,.13,.04,.05,.3);box(8.25,4.2,.04,.035,.03,.2);box(8.21,5.2,.04,.03,.03);
+ loop(6.13,7.72,.24,.18,.08,{a:-.4,k:1});loop(6.13,7.72,.2,.145,.045,{a:-.4});loop(6.13,7.72,.15,.1,.012,{a:-.4});for(let i=0;i<28;i++){const t=i/28*6.2832,f=(r,s)=>[r*Math.cos(t)*Math.cos(-.4)-s*Math.sin(t)*Math.sin(-.4)+1.13,r*Math.cos(t)*Math.sin(-.4)+s*Math.sin(t)*Math.cos(-.4)+2.72],a=f(.24,.18),b=f(.15,.1),g=hgt(6.13,7.72);line([a[0],g,a[1]],[a[0],g+.08,a[1]],KH,.6);fine([a[0],g+.08,a[1]],[b[0],g+.012,b[1]],K,.5)}
+ loop(6.27,7.45,.06,.045,.03);loop(6.27,7.45,.035,.025,.008);
+ box(6.79,6.59,.045,.045,0.3190,.12,{hi:1,c:KH});mast(6.79,6.59,.22,.02,hgt(6.79,6.59)+0.3190);box(6.63,6.72,.042,.042,0.2030,.12,{hi:1,c:KH});box(6.55,6.66,.042,.042,0.2030,.12,{hi:1,c:KH});box(6.47,6.57,.035,.035,.13,.12);box(6.97,6.75,.045,.045,0.2465,.12,{hi:1,c:KH});box(7.12,7.06,.045,.06,0.1885,.12,{hi:1,c:KH});
+ box(7.24,6.2,.17,.12,.06,.12,{hi:1,c:KH});box(7.28,6.4,.12,.06,.05,.12,{hi:1,c:KH});cyl(7.42,6.24,.05,.012,20,{nofp:1});box(6.95,7.36,.06,.045,.1,.12,{hi:1,c:KH});
+ box(6.83,7.97,.05,.03,.17,-.5,{hi:1,c:KH});box(6.95,7.9,.05,.03,.17,-.5,{hi:1,c:KH});for(const [x,y] of [[6.85,8.5],[6.97,8.45],[6.9,8.6]])box(x,y,.03,.03,.174,.3,{hi:1,c:KH});for(const [x,y] of [[8.1,7.03],[8.17,7.08]])box(x,y,.028,.028,.203,0,{hi:1,c:KH});
+ wall([[3.42,2.75],[3.76,3],[3.74,3.03],[3.4,2.78]],.1);mast(7.55,8.6,.32,.02);cyl(8.96,7.46,.018,.13,10,{hi:1,c:KH,g:.03,nofp:1});box(8.72,7.5,.07,.03,.01,0,{g:.03,nofp:1});
+ for(const s of [-1,1])box(6.9+s*.045,6.42,.016,.018,.05,.12,{hi:1,c:KH});box(6.9,6.42,.065,.022,.014,.12,{z:.05,hi:1,c:KH,nofp:1,up:1});box(7.36,6.62,.08,.045,.07,.12,{hi:1,c:KH});box(6.36,6.92,.08,.03,.045,.12,{hi:1,c:KH});box(6.3,6.86,.03,.06,.045,.12);
+ for(let i=0;i<4;i++)box(3.2+i*.09,7.42,.035,.07,.045,.45);for(let i=0;i<3;i++)box(1.24+i*.1,1.78+i*.03,.04,.075,.05,.3);
+ for(let i=0;i<5;i++)box(7.32+(i%3)*.11,7.18+(i>2?.13:0),.035,.035,.08+.05*(i%3),.12,{open:1});mast(7.44,7.12,.34,.014);
+ const post=(x,y,h,g0)=>fine([x-5,g0,y-5],[x-5,g0+h,y-5],KH,.9);
+ for(const p of P){const {x,y}=p;
+  if(p.t==='s'){const g=hgt(x,y);loop(x,y,.06,.06,.004,{c:[1,.5,.42],k:.9,n:24});box(x,y,.012,.028,.012,.4,{c:[1,.6,.5],hi:1});for(let i=-1;i<2;i++)line([x+i*.008-5,g+.012,y-.02-5],[x+i*.008-5,g+.042,y+.02-5],[1,.6,.5],1);for(let i=0;i<3;i++)house(x-.075+i*.045,y+.085,.016,.011,.008,0)}
+  if(p.t==='e'&&water(x,y)<.02)loop(x,y,.045,.045,.004,{c:[.6,.95,.48],k:.9,n:24});
+  if(/^Complejo (Foxtrot|Charlie|Delta|Alpha|Bravo)/.test(p.n)){wall(sq(x,y,.14,.11),.035);box(x-.05,y-.03,.045,.028,.035);box(x+.06,y+.03,.03,.04,.03);box(x+.11,y-.08,.013,.013,.08,0,{c:KH})}
+  if(p.t==='v'){const g=hgt(x,y);
+   if(p.sv==='gas'){for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]])post(x+i*.03,y+j*.018,.028,g);box(x,y,.036,.024,.005,0,{z:.028,up:1,nofp:1,hi:1,c:KH});box(x-.012,y,.004,.006,.012);box(x+.012,y,.004,.006,.012);box(x,y+.05,.03,.014,.022)}
+   else if(p.sv==='uav')mast(x,y,.24,.018);
+   else if(p.sv==='mar'){box(x,y,.05,.014,.008,.4,{g:.015,nofp:1,hi:1,c:KH});box(x,y,.012,.01,.02,.4,{g:.023,nofp:1})}
+   else if(!inFP(x,y)){box(x,y,.045,.032,p.sv==='cli'?.035:.045,.15,{hi:1,c:KH});if(p.sv==='fue')box(x+.055,y,.014,.014,.085,.15,{c:KH});if(p.sv==='pol')mast(x,y,.05,.006,g+.045)}}}
+ /* cada puerta queda sobre un edificio */
+ for(const p of P)if((p.t==='d'||p.t==='k')&&!inFP(p.x,p.y,.012)){const u=/^[GH][67]/.test(p.g);box(p.x,p.y,.036,.028,p.id==='d51'?0.0435:u?.0725:.0435,.12,{c:KH,k:.9})}
+ /* barrios */
+ const town=(cx,cy,w,l,a,o)=>{const s=Math.sin(a),c=Math.cos(a),b=o.b||5,st=o.st||.024,lw=o.lot,nx=Math.floor(w/lw),ny=Math.floor(l/lw);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(rnd()>(o.d||.85))continue;const u=(i+.5)*lw-w/2+Math.floor(i/b)*st-st*nx/b/2,v=(j+.5)*lw-l/2+Math.floor(j/2)*st-st*ny/4,x=cx+u*c-v*s,y=cy+u*s+v*c;if(water(x,y)>-.07||sd(BOUND,x,y)<.06)continue;const W1=lw*(.3+.13*rnd()),L1=lw*(.3+.13*rnd()),R=Math.hypot(W1,L1);if(roadD(x,y)<R*.85)continue;if(nearFP(x,y).some(f=>Math.hypot(f.x-x,f.y-y)<Math.min(f.r,Math.max(f.w,f.l)*1.1)+R*.75))continue;const h=o.h0+(o.h1-o.h0)*rnd()**(o.e||1.6);if(o.casa)house(x,y,Math.max(W1,L1),Math.min(W1,L1),h,a+(rnd()<.3?1.5708:0));else if(h>.11&&rnd()<.55){const z=h*(.55+.25*rnd());box(x,y,W1,L1,z,a);addFP(x,y,W1*.78,L1*.78,a,hgt(x,y)+h);box(x,y,W1*.78,L1*.78,h-z,a,{z,nofp:1,up:1});box(x,y,W1*.3,L1*.34,.018,a,{z:h,nofp:1,up:1})}else{box(x,y,W1,L1,h,a);if(h>.05){const u=(rnd()-.5)*W1*.8,v=(rnd()-.5)*L1*.8;box(x+u*c-v*s,y+u*s+v*c,W1*.24,L1*.22,.009,a,{z:h,nofp:1,up:1})}if(h>.1&&rnd()<.5)box(x-W1*.4*c,y-W1*.4*s,W1*.3,L1*.4,.02,a,{z:h,nofp:1,up:1})}}};
+ const C=(b,h0,h1,lot=.075,d=.9)=>({lot,b,h0,h1,d,e:2}),V=(d=.8,lot=.066)=>({lot,h0:.018,h1:.03,casa:1,d});
+ town(6.75,6.8,.8,.8,.12,{lot:.095,b:3,st:.035,h0:.058,h1:.16,d:.92,e:1.8});town(7.4,7.15,.62,.95,.12,C(4,.05,.13,.085));town(6.95,7.35,.6,.35,.12,C(4,.045,.116,.08));
+ town(7.15,6.1,1.1,.7,.12,C(4,.04,.1));town(6.45,6.15,.45,.5,.12,C(3,.04,.1,.07,.8));town(6.2,7.15,.75,.35,-.35,C(4,.035,.087));town(6.55,8.08,1.1,.6,-.5,C(4,.04,.1));town(5.75,7.85,.35,.45,-.3,C(3,.03,.07,.07,.75));town(7.3,7.95,.6,.3,-.1,C(4,.035,.087,.08));
+ town(8.12,7.1,.42,1.7,0,C(3,.035,.1,.075));town(8.05,6.05,.3,.5,0,C(3,.03,.08,.075,.6));
+ town(5.2,4.55,1.15,.6,.08,{...C(4,.022,.05,.07),d:.85});town(5.15,5.15,.9,.24,.1,V(.8));town(4.35,4.75,.4,.4,.2,V(.45,.08));town(6.4,4.9,.5,.2,.15,V(.5,.08));
+ town(1.95,7.25,.6,1.15,.55,{...C(4,.022,.055,.07),d:.88});town(1.55,7.75,.4,.35,.4,V(.7));town(2.95,4.95,.4,1,.65,V(.6,.075));town(3.5,4.05,.4,1.1,-.15,V(.6,.075));town(2.75,2.62,1.1,.4,.35,V(.65,.075));
+ town(3.25,8.25,.75,.55,.45,{...C(4,.025,.06,.08),d:.8});town(3.6,6.65,.45,.45,0,V(.65,.075));town(4.75,6.1,.5,.4,.3,V(.5,.085));town(4.8,7.75,.5,.4,.2,V(.6,.08));town(4.5,9.0,.5,.12,.1,V(.5,.08));town(8.1,4.7,.6,.4,.3,C(3,.025,.06,.08,.6));town(1.45,6.0,.7,.6,.75,C(3,.02,.04,.085,.55));town(5.5,8.6,.7,.35,.1,V(.35,.09));town(2.4,6.3,.35,.5,.3,V(.4,.085));
+ /* arrozales */
+ for(let i=0;i<9;i++)for(let j=0;j<7;j++){const x=3.25+i*.12+j*.03,y=6.95+j*.12;const q=[[x,y],[x+.11,y+.02],[x+.09,y+.115],[x-.02,y+.1]];if(q.some(p=>water(...p)>-.05||roadD(...p)<.02||inFP(...p,.02)))continue;for(let k=0;k<4;k++){const a=q[k],b=q[(k+1)%4];fine([a[0]-5,hgt(...a)+.004,a[1]-5],[b[0]-5,hgt(...b)+.004,b[1]-5],K,.35)}}
+ /* bosque */
+ let nt=0;for(let n=0;n<26000&&nt<5200;n++){const x=.4+rnd()*9.1,y=.4+rnd()*9.3;if(noise(x*1.7+9,y*1.7+2)*.7+noise(x*5,y*5)*.4<.5)continue;if(water(x,y)>-.04||sd(BOUND,x,y)<.03||roadD(x,y)<.02||inFP(x,y,.02))continue;if(x>5.9&&x<7.7&&y>5.7&&y<8.2)continue;if(x>3.1&&x<4.4&&y>6.9&&y<7.9)continue;const g=hgt(x,y)-.006,h=.03+.035*rnd(),r=.008+.007*rnd(),t=rnd()*2,s=.75+.5*rnd();nt++;for(const [z0,z1,q] of [[.12,.72,1],[.45,1,.68]])for(let i=0;i<5;i++){const a=t+i*1.2566,b=a+1.2566,k=s*(.7+.2*i);TR.push(x+r*q*Math.cos(a)-5,g+h*z0,y+r*q*Math.sin(a)-5,x+r*q*Math.cos(b)-5,g+h*z0,y+r*q*Math.sin(b)-5,x-5,g+h*z1,y-5);TC.push(.02*k,.13*k,.12*k,.02*k,.13*k,.12*k,.08*k,.42*k,.36*k)}}
+ return {F,FC,FU,Ln,LC,Hd,HC,TR,TC,nt};
+}
+let gl3=null,WORLD=null;const uT={value:0},uW={value:0},uG={value:1},UF={fO:{value:[0,0,0]},fR:{value:[0,1,0,0]},fC:{value:9},fD:{value:0},fN:{value:0},lg:{value:1}};
+function scene(){
+ WORLD=world();
+ if(!window.THREE)return;
+ const T=THREE;let R;
+ try{R=new T.WebGLRenderer({canvas:$('gl'),alpha:true,antialias:true,powerPreference:'high-performance',...(window.__gl?{context:window.__gl}:{})})}catch(e){console.warn('Sin 3D:',e.message);return}
+ R.setClearColor(0,0);
+ const sc=new T.Scene(),C=new T.PerspectiveCamera(38,1,.05,80),still1=still?0:1;
+ const M=480,M1=M+1,pos=new Float32Array(M1**2*3),bw=new Float32Array(M1**2*2),sl=new Float32Array(M1**2*2),idx=new Uint32Array(M*M*6);let ni=0;
+ for(let j=0,q=0;j<=M;j++)for(let i=0;i<=M;i++,q++){const x=i/M*10,y=j/M*10;pos[q*3]=x-5;pos[q*3+1]=hgt(x,y);pos[q*3+2]=y-5;bw[q*2]=bic(GB,x,y);bw[q*2+1]=bic(GW,x,y)}
+ for(let j=0,q=0;j<=M;j++)for(let i=0;i<=M;i++,q++){const a=i?q-1:q,b=i<M?q+1:q,c=j?q-M1:q,e=j<M?q+M1:q;sl[q*2]=(pos[b*3+1]-pos[a*3+1])/(pos[b*3]-pos[a*3]);sl[q*2+1]=(pos[e*3+1]-pos[c*3+1])/(pos[e*3+2]-pos[c*3+2]);if(i<M&&j<M&&Math.max(bw[q*2],bw[q*2+2],bw[(q+M1)*2],bw[(q+M1)*2+2])>-.001)for(const v of [q,q+M1,q+1,q+1,q+M1,q+M1+1])idx[ni++]=v}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('bw',new T.BufferAttribute(bw,2));g.setAttribute('sl',new T.BufferAttribute(sl,2));g.setIndex(new T.BufferAttribute(idx.subarray(0,ni),1));
+ const U={t:uT,wk:uW,gn:uG,mv:{value:still1},...UF},SH=(v,f,o)=>new T.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:U,vertexShader:v,fragmentShader:`uniform float t,mv,wk,gn,fC,fD,fN,lg;uniform vec3 fO;uniform vec4 fR;varying float d;
+ float foc(vec3 p){if(fD<=0.)return 1.;vec2 q=p.xz-fO.xz;vec2 l=abs(vec2(q.x*fR.y+q.y*fR.x,-q.x*fR.x+q.y*fR.y));if(l.x<fR.z+.013&&l.y<fR.w+.013&&p.y>fO.y-.002){if(p.y>fC)discard;return 1.+7.*smoothstep(.016,0.,fC-p.y);}if(d<fN)discard;return mix(1.,.2,fD);}
+`+f,...o});
+ sc.add(new T.Mesh(g,SH('attribute vec2 bw,sl;varying vec2 v2,s2;varying vec3 p;varying float d;void main(){p=position;v2=bw;s2=sl;vec4 v=modelViewMatrix*vec4(position,1.);d=-v.z;gl_Position=projectionMatrix*v;}',
+ `varying vec2 v2,s2;varying vec3 p;
+ float ln(float v,float w){float w2=fwidth(v);float f=abs(fract(v-.5)-.5)/w2;return (1.-min(f/w,1.))*smoothstep(.7,.25,w2);}
+ void main(){vec2 q=p.xz+5.;float b=v2.x,w=v2.y;if(b<0.)discard;
+ vec3 c=mix(vec3(.018,.115,.125),vec3(.10,.44,.43),clamp(p.y*1.5,0.,1.));
+ float far=clamp(1.3-d/26.,.25,1.);float land=smoothstep(.006,-.006,w);
+ float nr=smoothstep(3.6,1.,d);c*=.62+.75*clamp(dot(normalize(vec3(-s2.x,.55,-s2.y)),normalize(vec3(-.55,.62,-.5))),0.,1.);float pl=smoothstep(.004,.03,length(s2)),hy=p.y+.0037;float ct=ln(hy/.045,1.1)*.36*pl+ln(hy/.225,1.6)*.5*pl+ln(hy/.009,1.)*.12*nr*pl;vec3 L=c+vec3(.36,.95,.88)*ct*far*(1.-.45*wk);
+ vec2 dq=abs(fract(q*8.)-.5);L+=vec3(.2,.6,.56)*step(length(dq),.075)*.3*far*(1.-wk)*(1.-nr);
+ L+=vec3(.2,.62,.58)*wk*(ln(q.x*40.,1.)+ln(q.y*40.,1.))*.22;
+ vec3 wa=vec3(.012,.085,.13)+vec3(.10,.42,.60)*(ln(q.y*7.+sin(q.x*5.+t*.5*mv)*.18,1.)*.42*far+wk*ln(q.y*50.+sin(q.x*30.+t*mv)*.3,1.)*.3);
+ c=mix(wa,L,land);
+ c+=vec3(.55,1.,.95)*(1.-smoothstep(0.,1.7,abs(w)/fwidth(w)))*.8;
+ c+=vec3(.4,.85,.8)*max(ln(q.x,1.),ln(q.y,1.))*.2;
+ float sw=mod(t*1.1,16.)-3.;float e=q.y-sw;c+=vec3(.35,.95,.85)*mv*(1.-.75*wk)*(exp(-e*e*260.)*.5+step(e,0.)*exp(e*2.2)*.09);
+ c+=vec3(.6,1.,.95)*(1.-smoothstep(0.,1.8,b/fwidth(b)))*.9;
+ c+=vec3(.35,.8,.75)*nr*max(ln(q.x*10.,1.),ln(q.y*10.,1.))*.07*(1.-wk);
+ c=mix(c,vec3(.022,.13,.14),wk*(1.-exp(-d*.32)));if(fD>0.){vec2 h=p.xz-fO.xz;c*=mix(1.,.3+.5*exp(-dot(h,h)*14.),fD);}gl_FragColor=vec4(c,.95);}`)));
+ const bg=(p,c,u)=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('col',new T.Float32BufferAttribute(c,3));if(u)q.setAttribute('w3',new T.Float32BufferAttribute(u,3));return q};
+ const VS='attribute vec3 col;varying vec3 c0,wp;varying float d;void main(){c0=col;wp=position;vec4 v=modelViewMatrix*vec4(position,1.);d=-v.z;gl_Position=projectionMatrix*v;}';
+ const fog='c=mix(c,vec3(.022,.13,.14),wk*(1.-exp(-d*.32)));',W3=WORLD;
+ sc.add(new T.Mesh(bg(W3.F,W3.FC,W3.FU),SH(VS.replace('attribute vec3 col;','attribute vec3 col,w3;varying vec3 w0;').replace('c0=col;','c0=col;w0=w3;'),
+ `varying vec3 c0,w0,wp;float hs(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
+ float bx(vec2 r,vec4 e,vec2 w){vec2 a=smoothstep(e.xy-w,e.xy+w,r)*(1.-smoothstep(e.zw-w,e.zw+w,r));return a.x*a.y;}
+ void main(){float fo=foc(wp);vec3 c=c0;if(w0.z>0.){vec2 u=w0.xy/vec2(.0125,.0145);vec2 fw=fwidth(u);float m=max(fw.x,fw.y),v=smoothstep(.8,.25,m),n=smoothstep(.12,.03,m);vec2 k=floor(u),r=fract(u),a=fw*.6+.004;
+ float hue=hs(k+floor(w0.z*53.+.5)),lit=step(.62,hue),fr=bx(r,vec4(.2,.26,.82,.84),a),gl=bx(r,vec4(.24,.3,.78,.8),a);
+ float bar=n*max(1.-smoothstep(.012,.012+fw.x*1.5,abs(r.x-.51)),1.-smoothstep(.012,.012+fw.y*1.5,abs(r.y-.62)));
+ vec3 win=vec3(.05,.2,.19)*fr*(1.-gl)*(.4+n)+gl*(vec3(.02,.1,.1)+lit*vec3(.2,.58,.51)*(.7+.5*fract(hue*7.))*(1.-.35*n*r.y))*(1.-.75*bar);
+ c+=mix(vec3(.02,.1,.1),win,v);c+=vec3(.06,.22,.21)*(1.-smoothstep(.05,.05+fw.y*1.2,min(r.y,1.-r.y)))*v*.8;
+ c*=.6+.4*smoothstep(0.,.03,w0.y);}
+ c*=fo;
+ ${fog}gl_FragColor=vec4(c,.96);}`,{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
+ sc.add(new T.Mesh(bg(W3.TR,W3.TC),SH(VS,`varying vec3 c0,wp;void main(){vec3 c=c0*foc(wp);${fog}gl_FragColor=vec4(c,.92);}`,{side:T.DoubleSide})));
+ const LM=(m,f)=>SH(VS,`varying vec3 c0,wp;void main(){float a=${m}*lg*mix(1.,exp(-d*.5),wk)*min(foc(wp),2.);gl_FragColor=vec4(c0*a,1.);}`,{blending:T.AdditiveBlending,depthWrite:false});
+ /* base del proyector */
+ const Bs=[],BC=[],ln2=(a,b,k,k2=k)=>{Bs.push(...a,...b);BC.push(.42*k,.95*k,.88*k,.42*k2,.95*k2,.88*k2)};
+ for(let i=0;i<BOUND.length;i++){const a=BOUND[i],b=BOUND[(i+1)%BOUND.length],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.07);for(let j=0;j<n;j++){const x=a[0]+(b[0]-a[0])*j/n-5,y=a[1]+(b[1]-a[1])*j/n-5;ln2([x,0,y],[x*1.01,-.42,y*1.01],.5,0)}}
+ for(const [r,k] of [[6.3,.55],[6.42,.25],[7.1,.22]])for(let i=0;i<120;i++){const a=i/120*6.2832,b=(i+1)/120*6.2832;ln2([r*Math.cos(a),-.55,r*Math.sin(a)],[r*Math.cos(b),-.55,r*Math.sin(b)],k)}
+ for(let i=0;i<120;i++){const a=i/120*6.2832,r=i%10?6.55:6.85;ln2([6.42*Math.cos(a),-.55,6.42*Math.sin(a)],[r*Math.cos(a),-.55,r*Math.sin(a)],i%10?.25:.6)}
+ const base=new T.LineSegments(bg(Bs,BC),LM('1.'));sc.add(base,new T.LineSegments(bg(W3.Ln,W3.LC),LM('1.')),new T.LineSegments(bg(W3.Hd,W3.HC),LM('gn')));
+ const dp=devicePixelRatio||1;let rest=window.__gl?1:dp<1.5?1.5:Math.min(dp,2.25),live=rest,ratio=rest;const cap=q=>Math.min(q,Math.sqrt(6.5e6/Math.max(1,W*H)));
+ gl3={R,sc,C,mode(m){const q=m?live:rest;if(Math.abs(q-ratio)>.01){ratio=q;this.size()}},size(){UF.lg.value=Math.max(1,Math.min(1.5,cap(ratio)/dp));R.setPixelRatio(cap(ratio));R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix()},
+  slow(m){if(m){if(live>.8)live=Math.max(.75,live*.78)}else if(rest>1)rest=Math.max(1,rest*.8);live=Math.min(live,rest);this.mode(m)},
+  draw(){const n=walk.on?.003:MINZ*.6,f=walk.on?30:Math.max(24,cam.r*5),v=(walk.on?WFOV:FOV)*180/Math.PI;if(C.near!==n||C.fov!==v){C.near=n;C.far=f;C.fov=v;C.updateProjectionMatrix()}uW.value=walk.on?1:0;uG.value=walk.on?.9:Math.max(.2,Math.min(.95,3.2/cam.r));{const f=UF;f.fD.value=bv?ease((bv.t-.1)/.45):0;if(bv){const q=bv.f;f.fO.value=[q.x-5,bv.g,q.y-5];f.fR.value=[q.s,q.c,q.w,q.l];f.fC.value=bv.g+(q.h+.24-bv.g)*(1-ease((bv.t-.38)/.34))-.004*ease((bv.t-.6)/.1);const e=[0,1,2].reduce((a,i)=>a+(f.fO.value[i]-B.e[i])*B.f[i],0);f.fN.value=Math.max(0,e-Math.max(q.w,q.l)*2.2)*f.fD.value}}base.visible=!walk.on&&!(bv&&bv.t>.5);C.position.set(...B.e);C.up.set(...B.u);C.lookAt(B.e[0]+B.f[0],B.e[1]+B.f[1],B.e[2]+B.f[2]);R.render(sc,C)}};
+}
+
+/* ESTADO */
+const st={on:{z:true,l:false,d:true,k:true,s:true,e:false,v:false,b:false},pend:false,sel:null,plot:false,route:[],name:'',tab:'A',group:null};
+let marks={},saved=[],db=null,hits=[],hover=null,fly=null,dirty=true;
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('hajin.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('hajin.'+k,JSON.stringify(v))}catch(e){}}};
+const canLS=(()=>{try{localStorage.setItem('hajin.p','1');localStorage.removeItem('hajin.p');return true}catch(e){return false}})();
+const EX=[{x:4.15,y:8.55},'d24','l8','d29','e8'];
+const okStop=s=>typeof s==='string'?!!BY[s]:s&&isFinite(s.x)&&isFinite(s.y);
+const at=s=>typeof s==='string'?BY[s]:{t:'p',n:'Punto en el terreno',g:quad(s),x:s.x,y:s.y};
+const quad=s=>'ABCDEFGHIJ'[Math.max(0,Math.min(9,Math.floor(s.x)))]+Math.max(0,Math.min(9,Math.floor(s.y)));
+const shown=p=>st.on[p.t]&&(!st.pend||p.t!=='d'||marks[p.id]==='pendiente');
+const vis=p=>shown(p)||p.id===st.sel||st.route.includes(p.id);
+const keep=()=>LS.set('borrador',{route:st.route,name:st.name});
+const legs=()=>st.route.slice(1).map((s,i)=>{const a=at(st.route[i]),b=at(s),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);let wet=false;for(let j=1;j<40;j++)if(water(a.x+dx*j/40,a.y+dy*j/40)>0)wet=true;return {d,wet,dir:d<.05?'':['este','sureste','sur','suroeste','oeste','noroeste','norte','noreste'][Math.round(Math.atan2(dy,dx)/(Math.PI/4)+8)%8]}});
+const num=n=>n.toLocaleString('es-MX',{maximumFractionDigits:1,minimumFractionDigits:1});
+
+/* TRAZO 2D: marcas, etiquetas y ruta */
+const ov=$('ov'),cx=ov.getContext('2d');
+function glyph(t,x,y,s,col,o={}){cx.save();cx.translate(x,y);cx.fillStyle=o.dim?'#0b3a3c':col;cx.strokeStyle=o.dim?col:'#03181b';cx.lineWidth=1.5;cx.beginPath();
+ if(t==='d'){cx.rect(-s*.7,-s,s*1.4,s*2)}else if(t==='s'){cx.moveTo(0,-s*1.1);cx.lineTo(s*1.1,s*.9);cx.lineTo(-s*1.1,s*.9);cx.closePath()}else if(t==='e'){cx.moveTo(0,-s*1.15);cx.lineTo(s,0);cx.lineTo(s*.42,0);cx.lineTo(s*.42,s);cx.lineTo(-s*.42,s);cx.lineTo(-s*.42,0);cx.lineTo(-s,0);cx.closePath()}else if(t==='v'){cx.moveTo(0,-s*.9);cx.lineTo(s*.9,0);cx.lineTo(0,s*.9);cx.lineTo(-s*.9,0);cx.closePath()}else if(t==='k'){cx.arc(0,0,s*1.12,0,7)}else if(t==='b'){for(const k of [-.8,-.12,.56])cx.rect(-s*.85,s*k,s*1.7,s*.42)}else cx.arc(0,0,t==='z'?s*.95:s*.62,0,7);
+ if(t==='z'){cx.fillStyle='#04181bcc';cx.fill();cx.strokeStyle=col;cx.lineWidth=3;cx.stroke()}else{cx.fill();cx.stroke()}
+ if(t==='k'){cx.strokeStyle=cx.fillStyle='#03263a';cx.lineWidth=s*.24;cx.beginPath();cx.arc(-s*.38,0,s*.3,0,7);cx.moveTo(-s*.08,0);cx.lineTo(s*.8,0);cx.moveTo(s*.42,0);cx.lineTo(s*.42,s*.38);cx.moveTo(s*.72,0);cx.lineTo(s*.72,s*.38);cx.stroke()}
+ if(t==='d'&&!o.dim){cx.fillStyle='#3a2800';cx.beginPath();cx.arc(0,-s*.2,s*.26,0,7);cx.fill();cx.fillRect(-s*.1,-s*.1,s*.2,s*.6)}
+ if(o.unsure){cx.setLineDash([3,3]);cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,s*1.75,0,7);cx.stroke()}
+ if(o.pend){cx.setLineDash([]);cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,s*1.7,0,7);cx.stroke()}
+ cx.restore()}
+function draw(now){
+ basis();if(gl3)gl3.draw();
+ const wk=walk.on,ew=wk?WFOV:FOV;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);if(bv&&bv.t>=.22)return drawB(now);cx.globalAlpha=bv?1-bv.t/.22:1;
+ const FN='"Saira Semi Condensed",Saira,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+ if(!gl3){cx.strokeStyle='#7ff0e0';cx.lineWidth=1.5;for(const pl of [BOUND,LAND]){cx.beginPath();pl.forEach((p,i)=>{const q=proj(p[0],0,p[1]);if(q)i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.closePath();cx.stroke()}cx.strokeStyle='#2c7f80';for(let i=0;i<=10;i++)for(const [a,b] of [[[i,0],[i,10]],[[0,i],[10,i]]]){const p=proj(a[0],0,a[1]),q=proj(b[0],0,b[1]);if(p&&q){cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()}}}
+ if(!wk){cx.font='600 15px '+FN;cx.fillStyle='#7ff0e0';const sN=Math.cos(cam.th)>=0,sE=Math.sin(cam.th)>=0;
+ for(let i=0;i<10;i++){const a=proj(i+.5,0,sN?10.15:-.15),b=proj(sE?10.15:-.15,0,i+.5);if(a)cx.fillText('ABCDEFGHIJ'[i],a[0],a[1]);if(b)cx.fillText(i,b[0],b[1])}
+ {const n=proj(5,0,-.75);if(n){cx.fillStyle='#e6fbf7';cx.fillText('Norte',n[0],n[1])}}}
+ /* ruta */
+ if(st.route.length>1){const pts=[];for(let i=1;i<st.route.length;i++){const a=at(st.route[i-1]),b=at(st.route[i]),n=Math.max(8,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)*14));for(let j=i>1?1:0;j<=n;j++){const x=a.x+(b.x-a.x)*j/n,y=a.y+(b.y-a.y)*j/n;pts.push(proj(x,floorAt(x,y)+(wk?.02:(.05+Math.sin(j/n*Math.PI)*.06)*Math.min(1,.12+cam.r/5)),y))}}
+  const path=()=>{cx.beginPath();let pen=false;for(const p of pts){if(!p){pen=false;continue}pen?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);pen=true}cx.stroke()};
+  cx.lineCap='round';cx.strokeStyle='#04181bb0';cx.lineWidth=8;path();cx.strokeStyle='#ffffff55';cx.lineWidth=5;path();cx.strokeStyle='#fff';cx.lineWidth=3;cx.setLineDash([11,9]);cx.lineDashOffset=still?0:-now/45;path();cx.setLineDash([])}
+ /* marcas agrupadas en pantalla */
+ hits=[];const list=[];
+ for(const p of P){if(!vis(p))continue;const dw=wk?Math.hypot(p.x-walk.x,p.y-walk.y):0;if(wk&&p.t!=='z'&&p.id!==st.sel&&!st.route.includes(p.id)&&dw>2.6)continue;const h=Math.max(0,hgt(p.x,p.y)),lift=wk?(p.t==='z'?.5:.05+Math.min(.12,dw*.06)+topAt(p)):(p.t==='z'?.62:p.t==='l'?.2:p.t==='d'?.3:p.t==='s'?.34:p.t==='b'?.26:p.t==='k'?.42:.22)*Math.max(.035,Math.min(1.1,cam.r/12))+(cam.r<4.2?topAt(p)*Math.min(1,(4.2-cam.r)/1.6):0),a=proj(p.x,h,p.y),b=proj(p.x,h+lift,p.y);if(a&&b&&b[0]>-30&&b[0]<W+30&&b[1]>-30&&b[1]<H+30)list.push({p,a,b})}
+ const pri=o=>(o.p.id===st.sel?9:0)+(st.route.includes(o.p.id)?5:0)+(marks[o.p.id]==='pendiente'?2:0)+(o.p.t==='z'?3:0);
+ list.sort((a,b)=>pri(b)-pri(a)||a.b[2]-b.b[2]);
+ const near=W<520?13:15;
+ for(const o of list){const g=o.p.t!=='z'&&hits.find(q=>q.p.t===o.p.t&&Math.hypot(q.b[0]-o.b[0],q.b[1]-o.b[1])<near);if(g)g.more.push(o.p);else hits.push({...o,more:[]})}
+ for(let i=hits.length;i--;){const o=hits[i],p=o.p,col=p.t==='z'?DCOL[p.k]:TY[p.t].c,sel=p.id===st.sel||p===hover,s=p.t==='z'?7:p.t==='l'?7:7.5;
+  const gr=cx.createLinearGradient(0,o.b[1],0,o.a[1]);gr.addColorStop(0,col);gr.addColorStop(1,col+'22');cx.strokeStyle=gr;cx.lineWidth=sel?2.5:1.2;cx.beginPath();cx.moveTo(o.a[0],o.a[1]);cx.lineTo(o.b[0],o.b[1]);cx.stroke();
+  cx.strokeStyle=col+'aa';cx.lineWidth=1;cx.beginPath();cx.ellipse(o.a[0],o.a[1],5,5*Math.abs(Math.sin(wk?walk.ph:cam.ph))+.1,0,0,7);cx.stroke();
+  glyph(p.t,o.b[0],o.b[1],sel?s*1.35:s,col,{unsure:p.c<2&&(wk||cam.r<9||sel),pend:marks[p.id]==='pendiente',dim:marks[p.id]==='abierta'&&!o.more.length});
+  if(o.more.length){cx.font='600 12px '+FN;cx.fillStyle='#04181b';cx.beginPath();cx.arc(o.b[0]+9,o.b[1]-9,8.5,0,7);cx.fill();cx.fillStyle=col;cx.fillText(o.more.length+1,o.b[0]+9,o.b[1]-8.5)}}
+ /* etiquetas sin encimar */
+ const used=hits.filter(o=>o.p.t!=='z').map(o=>[o.b[0]-8,o.b[1]-9,16,18]);
+ const lab=(txt,x,y,col,size,bold,force,side)=>{cx.font=(bold?'600 ':'500 ')+size+'px '+FN;const w=cx.measureText(txt).width+8,h=size+5;const sx=w/2+12;for(const [ox,dy] of side?[[0,0],[sx,19],[-sx,19],[0,-h],[0,38],[sx,2],[-sx,2],[0,-h*1.9]]:force?[[0,0],[0,-h],[0,h*1.9]]:[[0,0],[0,-h*.8]]){const r=[x+ox-w/2,y+dy-h/2,w,h];if(r[0]<2||r[0]+w>W-2){if(!force)continue;r[0]=Math.max(2,Math.min(W-2-w,r[0]))}if(force<2&&used.some(u=>u[0]<r[0]+w&&u[0]+u[2]>r[0]&&u[1]<r[1]+h&&u[1]+u[3]>r[1]))continue;used.push(r);cx.fillStyle='#04181bd0';cx.fillRect(...r);cx.fillStyle=col;cx.fillText(txt,r[0]+w/2,r[1]+h/2+.5);return}};
+ for(const o of hits){const sel=o.p.id===st.sel||o.p===hover;if(sel)lab(o.p.n+(o.more.length?` y ${o.more.length} más`:o.p.piso?` · ${o.p.piso}`:''),o.b[0],o.b[1]-24,'#fff',16,1,2)}
+ for(const o of hits)if(o.p.t==='z'&&o.p.id!==st.sel&&o.p!==hover)lab(o.p.n,o.b[0],o.b[1]-19,'#e6fbf7',W<520?14:16,1,1,1);
+ for(const o of hits)if(o.p.t!=='z'&&o.p.id!==st.sel&&o.p!==hover&&((wk?o.b[2]<1.1:cam.r<6.2)||(o.p.t==='l'&&!wk&&cam.r<10)||(st.route.includes(o.p.id))))lab(o.p.n,o.b[0],o.b[1]+18,TY[o.p.t].c,14,0,0);
+ st.route.forEach((s,i)=>{const p=at(s),q=proj(p.x,hgt(p.x,p.y)+.05,p.y);if(!q)return;cx.fillStyle='#fff';cx.strokeStyle='#04181b';cx.lineWidth=2;cx.beginPath();cx.arc(q[0],q[1],10,0,7);cx.fill();cx.stroke();cx.fillStyle='#04211f';cx.font='600 13px '+FN;cx.fillText(i+1,q[0],q[1]+.5)});
+ if(hb&&!wk&&!bv){const f=hb.f,g=Math.max(0,hgt(f.x,f.y)),q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const u=i*(f.w+.004),v=j*(f.l+.004),x=f.x+u*f.c-v*f.s,y=f.y+u*f.s+v*f.c;return [proj(x,g,y),proj(x,f.h+.004,y)]});if(q.every(p=>p[0]&&p[1])){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();q.forEach((p,i)=>{const n=q[(i+1)%4];for(const k of [0,1]){cx.moveTo(...p[k].slice(0,2));cx.lineTo(...n[k].slice(0,2))}cx.moveTo(...p[0].slice(0,2));cx.lineTo(...p[1].slice(0,2))});cx.stroke();const t=q.reduce((a,p)=>p[1][1]<a[1]?p[1]:a,q[0][1]);lab(hb.n+' · ver pisos',t[0],t[1]-14,'#fff',16,1,2)}}
+ if(wk)flightHud();
+ cx.globalAlpha=1}
+let hb=null;
+const topAt=p=>{const f=inFP(p.x,p.y,.01);return f?Math.max(0,f.h-hgt(p.x,p.y)):0};
+/* minimapa y mira durante el vuelo */
+function flightHud(){const n=W<520?104:150,x0=W-n-12,y0=W<520?100:H-n-14,m=(x,y)=>[x0+x/10*n,y0+y/10*n];cx.strokeStyle='#ffffffcc';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(W/2-7,H/2);cx.lineTo(W/2+7,H/2);cx.moveTo(W/2,H/2-7);cx.lineTo(W/2,H/2+7);cx.stroke();
+ cx.fillStyle='#04181be0';cx.fillRect(x0,y0,n,n);cx.save();cx.beginPath();cx.rect(x0,y0,n,n);cx.clip();
+ const pl=(p,c)=>{cx.beginPath();p.forEach((q,i)=>{const v=m(...q);i?cx.lineTo(...v):cx.moveTo(...v)});if(c)cx.closePath()};
+ pl(BOUND,1);cx.fillStyle='#0d4a63';cx.fill();cx.save();cx.clip();pl(LAND,1);cx.fillStyle='#0f4a48';cx.fill();cx.strokeStyle='#0d4a63';cx.lineCap='round';for(const v of RIV){cx.lineWidth=v.w*n/5;pl(v.p);cx.stroke()}cx.restore();
+ cx.strokeStyle='#7ff0e055';cx.lineWidth=1;for(let i=1;i<10;i++){cx.beginPath();cx.moveTo(...m(i,0));cx.lineTo(...m(i,10));cx.moveTo(...m(0,i));cx.lineTo(...m(10,i));cx.stroke()}
+ if(st.route.length>1){cx.strokeStyle='#fff';cx.lineWidth=2;pl(st.route.map(s=>{const p=at(s);return [p.x,p.y]}));cx.stroke()}
+ const c=m(walk.x,walk.y);cx.translate(...c);cx.rotate(-walk.th);cx.fillStyle='#ffd166';cx.beginPath();cx.moveTo(0,-8);cx.lineTo(5.5,6);cx.lineTo(-5.5,6);cx.closePath();cx.fill();cx.restore();cx.strokeStyle='#1f5a5e';cx.lineWidth=1;cx.strokeRect(x0,y0,n,n)}
+
+/* INTERIORES: corte por pisos, dibujado con lo que dicen las guías */
+const SIDE={N:[0,-.68],S:[0,.68],E:[.9,0],O:[-.9,0],NO:[-.85,-.6],NE:[.85,-.6]};
+const levels=b=>{let y=0;return b.lv.map((l,i)=>{if(i)y+=l[2]===1?1.5:l[2]===2?1.45:.95;return {n:l[0],ds:l[1],gap:i&&l[2]||0,y,i}})};
+const spot=(l,k,w,d)=>{const e=l.ds[k];if(e[1])return [SIDE[e[1]][0]*w/1.4,SIDE[e[1]][1]*d];const f=l.ds.filter(q=>!q[1]),i=f.indexOf(e);return [((i-(f.length-1)/2)*.62+(l.ds.length>f.length?-.25:0))*w/1.4,.22*d]};
+/* volumen del mapa que le toca a cada edificio con pisos */
+function bodyOf(b){if(b.f)return b.f;let c=nearFP(b.x,b.y).filter(f=>Math.min(f.w,f.l)>.014);const ins=c.filter(f=>{const dx=b.x-f.x,dy=b.y-f.y;return Math.abs(dx*f.c+dy*f.s)<f.w+.012&&Math.abs(-dx*f.s+dy*f.c)<f.l+.012});
+ let f=ins.sort((p,q)=>q.w*q.l-p.w*p.l)[0]||c.map(q=>[Math.hypot(q.x-b.x,q.y-b.y),q]).filter(q=>q[0]<.12).sort((p,q)=>p[0]-q[0])[0]?.[1];
+ if(!f)f={x:b.x,y:b.y,w:.06,l:.045,s:0,c:1,h:hgt(b.x,b.y)+.05};
+ let A=Math.atan2(f.s,f.c),n=Math.round(A/(Math.PI/2));A-=n*Math.PI/2;const sw=n%2!==0;return b.f={x:f.x,y:f.y,w:sw?f.l:f.w,l:sw?f.w:f.l,s:Math.sin(A),c:Math.cos(A),h:f.h,o:f}}
+const bAt=f=>f&&P.find(p=>p.t==='b'&&(bodyOf(p).o===f||(Math.hypot(p.f.x-f.x,p.f.y-f.y)<.02)));
+function drawB(now){
+ const b=bv.b,L=levels(b),n=L.length,FN='"Saira Semi Condensed",Saira,sans-serif',t=bv.t,K=bv.k,w=bv.w,d=bv.d,sm=W<560,F=bv.f,HR=Math.max(.35,(F.h-bv.g)/K);
+ const over=L.filter(l=>l.i>=b.gr).length;
+ L.forEach(l=>{const y1=l.y+.22,y0=l.i<b.gr?-.12*(b.gr-l.i):HR*(l.i-b.gr)/Math.max(1,over),e=ease((t-.5-.05*(n-1-l.i)/n*2)/.4);l.y=mix(y0,y1,e);l.a=ease((t-.4-.02*(n-1-l.i))/.16)});
+ const la=ease((t-.82)/.18);
+ const q=(x,y,z)=>proj(bv.x+K*(x*F.c-z*F.s),bv.g+K*y,bv.y+K*(x*F.s+z*F.c)),poly=(p,f,s,lw=1.5,ds=[])=>{const v=p.map(a=>q(...a));if(v.some(a=>!a))return;cx.beginPath();v.forEach((a,i)=>i?cx.lineTo(a[0],a[1]):cx.moveTo(a[0],a[1]));cx.closePath();if(f){cx.fillStyle=f;cx.fill()}if(s){cx.strokeStyle=s;cx.lineWidth=lw;cx.setLineDash(ds);cx.stroke();cx.setLineDash([])}},ln=(a,c,s,lw=1,ds=[])=>{a=q(...a);c=q(...c);if(!a||!c)return;cx.strokeStyle=s;cx.lineWidth=lw;cx.setLineDash(ds);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(c[0],c[1]);cx.stroke();cx.setLineDash([])};
+ cx.textBaseline='middle';cx.lineJoin='round';hits=[];
+ const core=[.3*w,-.45*d],C4=[[-w,-d],[w,-d],[w,d],[-w,d]],tags=[],left=(()=>{let m=null;for(const c of C4){const v=q(c[0],0,c[1]);if(v&&(!m||v[0]<m[0]))m=[v[0],c]}return m?m[1]:C4[0]})();
+ /* huella y haz de luz desde el suelo */
+ cx.globalAlpha=ease((t-.4)/.25);poly(C4.map(c=>[c[0]*1.06,.01,c[1]*1.06]),'#7ff0e018','#7ff0e0',2,[4,5]);
+ {const T1=L[n-1].y+.2;C4.forEach((a,i)=>{const c=C4[(i+1)%4],p=[q(a[0]*1.03,0,a[1]*1.03),q(c[0]*1.03,0,c[1]*1.03),q(c[0]*1.03,T1,c[1]*1.03),q(a[0]*1.03,T1,a[1]*1.03)];if(p.some(v=>!v))return;const g=cx.createLinearGradient(0,p[0][1],0,p[3][1]);g.addColorStop(0,'#7ff0e026');g.addColorStop(1,'#7ff0e000');cx.fillStyle=g;cx.beginPath();p.forEach((v,j)=>j?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.fill()})}
+ L.forEach((l,i)=>{const un=l.gap===2,up=L[i+1],under=l.i<b.gr,sel=l.ds.some(e=>e[0]===bv.sel);cx.globalAlpha=l.a;if(l.a<=0)return;
+  poly(C4.map(c=>[c[0],l.y,c[1]]),un?'#3c2f0acc':under?'#0a3546d9':sel?'#12706ce0':'#0b4a49d9',un?'#ffd166':sel?'#d6fff9':'#8ff5e6',sel?2.8:1.6,un?[7,6]:[]);
+  if(!un){const nx=Math.round(w*7),nz=Math.round(d*7);for(let k=1;k<nx;k++)ln([-w+k*2*w/nx,l.y,-d],[-w+k*2*w/nx,l.y,d],'#7ff0e01e');for(let k=1;k<nz;k++)ln([-w,l.y,-d+k*2*d/nz],[w,l.y,-d+k*2*d/nz],'#7ff0e01e');
+   for(let k=0;k<4;k++){const a=C4[k],c=C4[(k+1)%4];poly([[a[0],l.y,a[1]],[c[0],l.y,c[1]],[c[0],l.y+.17,c[1]],[a[0],l.y+.17,a[1]]],'#7ff0e00e','#7ff0e077',1);const m=Math.round(Math.hypot(a[0]-c[0],a[1]-c[1])*4);for(let j=1;j<m;j++){const x=a[0]+(c[0]-a[0])*j/m,z=a[1]+(c[1]-a[1])*j/m;ln([x,l.y,z],[x,l.y+.17,z],'#7ff0e033')}}
+   poly([[core[0]-.14,l.y,core[1]-.14],[core[0]+.14,l.y,core[1]-.14],[core[0]+.14,l.y,core[1]+.14],[core[0]-.14,l.y,core[1]+.14]],'#7ff0e030','#7ff0e099',1)}
+  if(up&&up.gap!==2){cx.globalAlpha=Math.min(l.a,up.a);const ds=up.gap?[5,6]:[];for(const c of C4)ln([c[0],l.y,c[1]],[c[0],up.y,c[1]],'#7ff0e066',1,ds);const m=up.gap?6:4;let p0=[core[0]-.1,l.y,core[1]];for(let k=1;k<=m;k++){const p1=[core[0]+(k%2?.1:-.1),l.y+(up.y-l.y)*k/m,core[1]];ln(p0,p1,'#7ff0e0cc',1.8,ds);p0=p1}
+   if(up.gap){const v=q(0,(l.y+up.y)/2,0);if(v)tags.push([sm?'pisos sin dato':'pisos intermedios sin dato',v[0],v[1],'#b9d8d4',14,'center'])}}
+  cx.globalAlpha=1;const v=q(left[0],l.y,left[1]);if(v)tags.push([sm?l.n.split(',')[0]:l.n,sm?4:Math.max(8,v[0]-12),v[1],un?'#ffd166':sel?'#ffffff':'#d5efeb',sm?14:16,sm?'left':'right',1]);
+  l.ds.forEach((e,k)=>{const s=spot(l,k,w,d),o=q(s[0],l.y,s[1]),u=q(s[0],l.y+.3,s[1]);if(o&&u)hits.push({p:BY[e[0]],a:o,b:u,more:[],l,s,known:!!e[1]})})});
+ cx.globalAlpha=la;
+ if(!sm){const v=q(-F.s*(d+.35)*1,.02,-F.c*(d+.35));if(v)tags.push(['Norte',v[0],v[1],'#7ff0e0',14,'center'])}
+ const S=hits.find(o=>o.p.id===bv.sel);if(S&&S.l.gap!==2&&la>0){const g=L[b.gr],P2=[[core[0],g.y+.03,core[1]],[core[0],S.l.y+.03,core[1]],[S.s[0],S.l.y+.03,S.s[1]]].map(p=>q(...p));if(P2.every(Boolean)){cx.lineCap='round';for(const [c,lw] of [['#04181bb0',7],['#fff',3]]){cx.strokeStyle=c;cx.lineWidth=lw;if(lw===3){cx.setLineDash([10,8]);cx.lineDashOffset=still?0:-now/45}cx.beginPath();P2.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()}cx.setLineDash([])}}
+ cx.textAlign='center';
+ for(const o of hits){const sel=o.p.id===bv.sel,c=TY[o.p.t].c;cx.strokeStyle=c;cx.lineWidth=2;cx.beginPath();cx.moveTo(o.a[0],o.a[1]);cx.lineTo(o.b[0],o.b[1]);cx.stroke();cx.fillStyle=c+'55';cx.beginPath();cx.ellipse(o.a[0],o.a[1],12,12*Math.sin(bv.ph),0,0,7);cx.fill();if(sel&&!still){const u=(now/1400)%1;cx.save();cx.globalAlpha=la*(1-u);cx.strokeStyle=c;cx.beginPath();cx.ellipse(o.a[0],o.a[1],12+26*u,(12+26*u)*Math.sin(bv.ph),0,0,7);cx.stroke();cx.restore()}glyph(o.p.t,o.b[0],o.b[1],sel?13:10,c,{pend:marks[o.p.id]==='pendiente',dim:marks[o.p.id]==='abierta',unsure:!o.known});if(!sm||sel)tags.push([o.p.n,o.b[0],o.b[1]-25,sel?'#fff':c,sel?16:14,'center',sel])}
+ const used=[];tags.sort((a,c)=>(c[6]?1:0)-(a[6]?1:0));for(const [tx,x,y,c,z,al] of tags){cx.font='600 '+z+'px '+FN;const tw=cx.measureText(tx).width+10,h=z+6;let X=al==='right'?x-tw:al==='left'?x:x-tw/2;X=Math.max(4,Math.min(W-tw-4,X));let Y=y-h/2;for(let k=0;k<7&&used.some(u=>u[0]<X+tw&&u[0]+u[2]>X&&u[1]<Y+h&&u[1]+u[3]>Y);k++)Y+=(k%2?1:-1)*(k+1)*h*.62;used.push([X,Y,tw,h]);cx.fillStyle='#04181be0';cx.fillRect(X,Y,tw,h);cx.fillStyle=c;cx.textAlign='left';cx.fillText(tx,X+5,Y+h/2+.5)}
+ cx.globalAlpha=1}
+const limB=r=>Math.max(1.5,Math.min(bv.r0*1.7,r));
+function stepB(dt){const v=still?1:dt/(bv.out?1000:1900),a=bv.t;bv.t=Math.max(0,Math.min(1,bv.t+(bv.out?-v:v)));const k=still?1:1-Math.exp(-dt/90);let m=bv.t!==a;for(const p of ['r','ox','oy']){const d=bv.g2[p]-bv[p];if(Math.abs(d)>1e-3){bv[p]+=d*k;m=1}else bv[p]=bv.g2[p]}if(bv.out&&bv.t<=0){bv=null;return 1}return m?1:0}
+function openB(id,sel){const b=BY[id];if(!b)return;if(walk.on)leave();if(bv)closeB();fly=null;$('bFly').textContent='Recorrer';Object.assign(goal,cam);hb=null;
+ const f=bodyOf(b),k=Math.max(f.w,f.l)/1.4,top=levels(b).pop().y,r=Math.max(6.2,3.9+top*1.5)*(W/H<1?1.22:1);
+ const A=Math.atan2(f.s,f.c);bv={b,f,k,x:f.x,y:f.y,g:Math.max(0,hgt(f.x,f.y)),w:Math.max(.8,f.w/k),d:Math.max(.8,f.l/k),mid:top/2+.3,sel:sel||b.lv.flatMap(l=>l[1])[0]?.[0],th:near2(cam.th,-.55-A),ph:.42,r,r0:r,ox:0,oy:0,g2:{r,ox:0,oy:0},t:still?1:0,out:false};hudShow();st.sel=id;st.group=null;card();tab('F');dirty=true;hint()}
+/* deja la cámara del mapa sobre el edificio */
+function landB(){const c={tx:bv.b.x,ty:bv.b.y,th:bv.th,ph:.72,r:Math.max(1.7,Math.min(4,cam.r))};c.hy=hyOf(c);Object.assign(cam,c);Object.assign(goal,c);st.sel=bv.sel||bv.b.id}
+function closeB(){if(!bv)return;if(!bv.out)landB();bv=null;hudShow();card();dirty=true;hint()}
+function foldB(){if(!bv||bv.out)return;landB();if(still)return closeB();bv.t=1;bv.out=true;hudShow();card();dirty=true;hint()}
+let DPR=1;
+function size(){const r=$('stage').getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(devicePixelRatio||1,2);ov.width=Math.round(W*DPR);ov.height=Math.round(H*DPR);if(gl3)gl3.size();dirty=true}
+let last=0,lt=0;
+function tick(now){requestAnimationFrame(tick);if(document.hidden)return;const dt=Math.min(60,now-lt);lt=now;
+ if(fly)flyStep(dt);
+ if(walk.on)flyFree(dt);
+ let mv=0;goal.hy=hyOf(goal);const k=still?1:1-Math.exp(-dt/110);if(bv)mv=stepB(dt);for(const a of ['tx','ty','th','ph','r','hy']){const d=goal[a]-cam[a];if(Math.abs(d)>1e-4){cam[a]+=d*k;mv=1}else cam[a]=goal[a]}
+ if(!dirty&&!mv&&!fly&&(still||now-last<40))return;{const m=!!(mv||fly||(walk.on&&moving)||ptr.size),g=now-last;if(m!==wasM){wasM=m;perf=m?20:45;pN=0;if(m||now-mT>350)gl3?.mode(m)}else if(!m&&now-mT>350)gl3?.mode(false);if(m)mT=now;if(g<400){perf=perf*.93+g*.07;pN++}if(pN>25&&perf>(m?38:75)){pN=0;perf=m?20:45;gl3?.slow(m)}}last=now;dirty=false;uT.value=now/1000;draw(now)}
+let perf=20,pN=0,mT=0,wasM=false,moving=false;
+const clampG=()=>{goal.ph=Math.max(.16,Math.min(1.553,goal.ph));goal.r=Math.max(.32,Math.min(24,goal.r));goal.tx=Math.max(.3,Math.min(9.7,goal.tx));goal.ty=Math.max(.3,Math.min(9.7,goal.ty))};
+const near2=(a,b)=>b+Math.round((a-b)/6.2832)*6.2832;
+const go=o=>{fly=null;$('bFly').textContent='Recorrer';if(o.th!=null)o.th=near2(cam.th,o.th);Object.assign(goal,o);clampG();dirty=true};
+const focus=(p,r)=>go({tx:p.x,ty:p.y,r:Math.min(goal.r,r)});
+
+/* VUELO LIBRE */
+const DIRS=['norte','noroeste','oeste','suroeste','sur','sureste','este','noreste'];
+function hudShow(){const f=walk.on,i=!!bv&&!bv.out;$('cam').hidden=f||i;$('hud').hidden=!f&&!i;$('bHere').hidden=!f;$('bExit').textContent=f?'Salir del vuelo':'Volver al mapa';$('pad').hidden=$('lift').hidden=!(f&&touch);if(i)$('hudT').textContent=`${bv.b.n} · ${bv.b.g}`}
+function hudText(){const z=P.filter(p=>p.t==='z'||p.t==='l').reduce((a,p)=>{const d=Math.hypot(p.x-walk.x,p.y-walk.y);return d<a[0]?[d,p]:a},[9,null])[1];const t=`${quad(walk)} · ${z?z.n:''} · mirando al ${DIRS[((Math.round(walk.th/(Math.PI/4))%8)+8)%8]}`;if($('hudT').textContent!==t)$('hudT').textContent=t}
+function enter(p){if(bv)closeB();fly=null;$('bFly').textContent='Recorrer';const t=p||{x:cam.tx,y:cam.ty},b=1.1;let x=t.x+Math.sin(cam.th)*b,y=t.y+Math.cos(cam.th)*b;if(sd(BOUND,x,y)<.1){x=t.x;y=t.y}Object.assign(walk,{on:true,x,y,h:floorAt(x,y)+.5,th:cam.th,ph:.34,keys:{}});hudShow();hudText();hint();ov.focus();dirty=true}
+function leave(){walk.on=false;walk.keys={};document.exitPointerLock?.();Object.assign(cam,{tx:walk.x,ty:walk.y,th:walk.th,r:3,ph:.6});Object.assign(goal,{tx:walk.x,ty:walk.y,th:walk.th,r:5.5,ph:.8});hudShow();hint();dirty=true}
+const stick={x:0,y:0,up:0};
+function flyFree(dt){const k=walk.keys,v=(k.shift?1.9:.6)*walk.sp*dt/1000,f=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-stick.y,s=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+stick.x,u=(k.e||k[' ']?1:0)-(k.q||k.c?1:0)+stick.up;moving=!!(f||s||u);if(!moving)return;
+ const S=Math.sin(walk.th),C=Math.cos(walk.th),cp=Math.cos(walk.ph);let x=walk.x+(-S*f*cp+C*s)*v,y=walk.y+(-C*f*cp-S*s)*v;if(sd(BOUND,x,y)<.04){if(sd(BOUND,x,walk.y)>=.04)y=walk.y;else if(sd(BOUND,walk.x,y)>=.04)x=walk.x;else{x=walk.x;y=walk.y}}walk.x=x;walk.y=y;walk.h=Math.max(floorAt(x,y)+.018,Math.min(3,walk.h+(-Math.sin(walk.ph)*f+u*.8)*v));hudText();dirty=true}
+const look=(dx,dy)=>{walk.th-=dx*.0032;walk.ph=Math.max(-1.35,Math.min(1.5,walk.ph+dy*.0032));hudText();dirty=true};
+const face=p=>{walk.th=Math.atan2(-(p.x-walk.x),-(p.y-walk.y));const d=Math.hypot(p.x-walk.x,p.y-walk.y);walk.ph=Math.max(-.6,Math.min(1.3,Math.atan2(walk.h-hgt(p.x,p.y)-.08,d)));hudText();dirty=true};
+$('bWalk').onclick=()=>enter(st.sel&&BY[st.sel]);$('bExit').onclick=()=>bv?foldB():leave();$('bHere').onclick=()=>{add({x:+walk.x.toFixed(2),y:+walk.y.toFixed(2)});hint('Parada agregada a tu ruta.');setTimeout(()=>walk.on&&hint(),2500)};
+for(const [b,u] of [['bUp',1],['bDn',-1]]){$(b).onpointerdown=()=>{stick.up=u};$(b).onpointerup=$(b).onpointerleave=$(b).onpointercancel=()=>{stick.up=0}}
+{const p=$('pad'),k=p.firstElementChild,mv=e=>{const r=p.getBoundingClientRect(),x=(e.clientX-r.left-62)/50,y=(e.clientY-r.top-62)/50,l=Math.max(1,Math.hypot(x,y));stick.x=x/l;stick.y=y/l;k.style.transform=`translate(${stick.x*38}px,${stick.y*38}px)`},end=()=>{stick.x=stick.y=0;k.style.transform=''};p.onpointerdown=e=>{p.setPointerCapture?.(e.pointerId);mv(e);p.onpointermove=mv};p.onpointerup=p.onpointercancel=()=>{p.onpointermove=null;end()}}
+const typing=e=>/^(INPUT|TEXTAREA)$/.test(e.target?.tagName||'')||$('info').open;
+addEventListener('keydown',e=>{if(typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(walk.on){if(k==='escape')return leave();if(k==='r'&&!e.repeat)return $('bHere').click();if(k==='f'||k==='enter'){if(e.target===ov||e.target===document.body){const h=hitAt(W/2,H/2,60);if(h)select(h.p.id)}return}if(/^(w|a|s|d|q|e|c| |shift|arrow(up|down|left|right))$/.test(k)){if(k===' '&&e.target?.tagName==='BUTTON')return;walk.keys[k]=1;e.preventDefault()}}else if(bv){if(k==='escape')foldB()}else if(k==='v'&&(e.target===ov||e.target===document.body))enter(st.sel&&BY[st.sel])});
+addEventListener('keyup',e=>{delete walk.keys[e.key.toLowerCase()]});addEventListener('blur',()=>{walk.keys={}});
+
+/* RECORRIDO */
+function flyStep(dt){const f=fly;if(f.wait>0){f.wait-=dt;return}const a=at(st.route[f.i]),b=st.route[f.i+1]&&at(st.route[f.i+1]);if(!b){fly=null;$('bFly').textContent='Recorrer';hint();return}
+ const d=Math.max(.05,Math.hypot(b.x-a.x,b.y-a.y));f.u=still?1:Math.min(1,f.u+dt/1000*.75/d);const e=f.u*f.u*(3-2*f.u);goal.tx=a.x+(b.x-a.x)*e;goal.ty=a.y+(b.y-a.y)*e;if(d>.3)goal.th=near2(cam.th,Math.atan2(-(b.x-a.x),-(b.y-a.y)));goal.ph=.5;goal.r=3.1;
+ if(f.u>=1){f.i++;f.u=0;f.wait=1100;hint(`<b>${f.i+1}. ${esc(b.n)}</b> · ${esc(b.g)}`)}}
+$('bFly').onclick=()=>{if(bv)closeB();if(walk.on)leave();if(fly){fly=null;$('bFly').textContent='Recorrer';hint();return}if(st.route.length<2)return;const a=at(st.route[0]);fly={i:0,u:0,wait:still?300:900};$('bFly').textContent='Detener';Object.assign(goal,{tx:a.x,ty:a.y,r:3.1,ph:.5});hint(`<b>1. ${esc(a.n)}</b> · ${esc(a.g)}`)};
+
+/* INTERFAZ */
+const touch=matchMedia('(pointer:coarse)').matches;
+function hint(h){$('hint').innerHTML=h||(bv&&!bv.out?(touch?'Desliza para girar, pellizca para acercar. Toca una puerta para ver su camino.':'Arrastra para girar, clic derecho para mover, rueda para acercar a donde apuntas. <b>Esc</b> vuelve al mapa.'):walk.on?(touch?'Palanca para avanzar, desliza para mirar.':'<b>WASD</b> avanza, arrastra para mirar, <b>E</b> y <b>Q</b> suben y bajan, <b>Mayús</b> acelera, <b>F</b> abre lo que apuntas, <b>R</b> pone parada, <b>Esc</b> sale.'):st.plot?'<b>Trazando:</b> toca un punto o el terreno para sumar una parada.':touch?'Un dedo gira, dos dedos mueven y acercan. Toca una puerta o un edificio con nombre para ver sus pisos.':'Arrastra para girar, clic derecho para mover, rueda para acercar a donde apuntas. Haz clic en una puerta para desplegar su edificio.')}
+function tab(t){st.tab=t;for(const k of 'ARF'){$('t'+k).setAttribute('aria-selected',k===t);$('v'+k).hidden=k!==t}document.body.classList.remove('fold');$('fold').textContent='Ocultar';$('fold').setAttribute('aria-expanded','true')}
+for(const k of 'ARF')$('t'+k).onclick=()=>tab(k);
+$('fold').onclick=()=>{const f=document.body.classList.toggle('fold');$('fold').textContent=f?'Mostrar':'Ocultar';$('fold').setAttribute('aria-expanded',!f)};
+function chips(){$('chips').innerHTML=Object.entries(TY).map(([k,t])=>`<button class="t-${k}" data-k="${k}" aria-pressed="${st.on[k]}" style="--c:${t.c}"><i></i>${t.n} ${P.filter(p=>p.t===k).length}</button>`).join('')+`<button data-k="pend" aria-pressed="${st.pend}" style="--c:#ffd166">Solo mis pendientes</button>`}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='pend'){st.pend=!st.pend;if(st.pend)st.on.d=true}else st.on[k]=!st.on[k];chips();list();dirty=true;$('chips').querySelector(`[data-k="${k}"]`).focus()};
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const rowH=p=>`<li><button class="row t-${p.t}" data-id="${p.id}" style="--c:${p.t==='z'?DCOL[p.k]:TY[p.t].c}"><i></i><span><b>${esc(p.n)}</b><small>${[p.piso?esc(p.piso):p.en&&esc(p.en),marks[p.id]==='pendiente'?'pendiente':marks[p.id]==='abierta'?'ya abierta':'',p.c<2?'sin confirmar':''].filter(Boolean).join(' · ')||TY[p.t].s}</small></span><span class="g">${esc(p.g)}</span></button></li>`;
+function list(){const q=plain($('q').value.trim()),r=P.filter(p=>q?plain([p.n,p.en,p.g,TY[p.t].n,p.d,p.piso].join(' ')).includes(q):shown(p));$('list').innerHTML=r.map(rowH).join('')||`<li class="note">${st.pend?'No tienes puertas marcadas como pendientes. Márcalas en su ficha.':'Nada con ese nombre. Prueba con el cuadrante, como F4.'}</li>`}
+$('q').oninput=list;
+const pick=e=>{const b=e.target.closest('[data-id]');if(b)select(b.dataset.id)};
+$('list').onclick=pick;
+function select(id,zoom=true){const p=BY[id];if(p.t==='b')return openB(id);if(bv){if(INB[id]===bv.b.id||bv.b.lv.some(l=>l[1].some(d=>d[0]===id))){bv.sel=id;card();dirty=true;return}closeB()}if(INB[id]&&!walk.on&&!st.plot)return openB(INB[id],id);st.sel=id;st.group=null;if(walk.on)face(p);else if(zoom)focus(p,p.t==='z'?5.2:4.2);card();if(!st.plot)tab('F');dirty=true}
+const rel=a=>a.length?`<ul class="list">${a.map(rowH).join('')}</ul>`:'';
+function card(){const v=$('vF');
+ if(st.group){v.innerHTML=`<h2>Hay ${st.group.length} puntos aquí</h2><p class="note">Están en el mismo edificio o muy cerca. Elige uno.</p><ul class="list">${st.group.map(i=>rowH(BY[i])).join('')}</ul>`;return}
+ const facts=p=>`<dl class="facts"><dt>Cuadrante</dt><dd>${esc(p.g)}</dd>${p.t==='d'||p.t==='k'?`<dt>Piso</dt><dd>${esc(p.piso||'Sin dato')}</dd>`:''}${p.k?`<dt>Peligro</dt><dd style="color:${DCOL[p.k]}">${DANGER[p.k]}</dd>`:''}${p.$?`<dt>Botín visto</dt><dd>${esc(p.$)}</dd>`:''}</dl>
+ ${p.t==='d'?`<div class="seg" role="group" aria-label="Mi llave">${[['','Sin marcar'],['pendiente','Pendiente'],['abierta','Ya abierta']].map(o=>`<button data-m="${o[0]}" aria-pressed="${(marks[p.id]||'')===o[0]}">${o[1]}</button>`).join('')}</div>`:''}${p.t==='d'?`<h3 class="sec">De dónde sale su llave</h3><p>${esc(LLAVE[p.id])}</p>${rel(P.filter(k=>k.t==='k'&&k.o.includes(p.id)))}`:p.t==='k'?`${p.o.length?`<h3 class="sec">Qué abre</h3>${rel(p.o.map(i=>BY[i]))}`:''}<p class="note">Ahí la han encontrado, pero no sale en todas las partidas y otro jugador puede haberla tomado.</p>`:''}`;
+ if(bv&&!bv.out){const b=bv.b,x=BY[bv.sel];v.innerHTML=`${x?`<h2>${esc(x.n)}</h2>${x.en?`<p class="en">${esc(x.en)}</p>`:''}<p>${esc(x.d)}</p>${facts(x)}<div class="act"><button class="pri" data-a="add">Agregar a la ruta</button></div><h3 class="sec">${esc(b.n)}</h3>`:`<h2>${esc(b.n)}</h2>`}<p>${esc(b.d)}</p><p class="note">${PISOS[b.id]?`Altura dibujada: ${PISOS[b.id][0]} pisos ${PISOS[b.id][1]}.`:'Altura aproximada: ninguna guía dice cuántos pisos tiene en total.'}</p><ol class="floors">${b.lv.slice().reverse().map(l=>`<li><b>${esc(l[0])}</b>${l[1].length?`<ul class="list">${l[1].map(d=>rowH(BY[d[0]])).join('')}</ul>`:''}${l[2]===1?'<small class="gap">Debajo hay pisos que ninguna guía describe.</small>':''}</li>`).join('')}</ol><p class="sure">Es un corte esquemático: muestra pisos, no cuartos. Si la marca lleva borde punteado, ninguna guía dice en qué parte del piso está.${x&&x.c<2?(x.t==='k'?' El lugar de esta llave está sin confirmar.':' El cuadrante de esta puerta está sin confirmar.'):''}</p>`;return}
+ const p=BY[st.sel];if(!p){v.innerHTML='<h2>Elige un punto</h2><p class="note">Toca una marca del holograma o búscala en Explorar.</p>';return}
+ v.innerHTML=`<h2>${esc(p.n)}</h2>${p.en?`<p class="en">${esc(p.en)}</p>`:''}
+ <p>${esc(p.d)}</p>
+ ${facts(p)}
+ <div class="act">${INB[p.id]?`<button class="pri" data-a="in">Ver pisos</button>`:""}<button class="${INB[p.id]?"":"pri"}" data-a="add">Agregar a la ruta</button><button data-a="zoom">Acercar</button><button data-a="fly">Volar aquí</button></div>
+ <p class="sure ${p.c<2?'no':''}">${p.t==='k'?(p.c<2?'Sin confirmar: solo lo dice una guía o no coinciden.':'Reportada en dos o más guías.'):p.c<2?'Cuadrante sin confirmar: solo lo da una guía o no coinciden.':'Cuadrante confirmado en dos o más guías.'} ${p.ctr?'Solo se conoce el cuadrante; no encontré su lugar exacto.':'Su lugar dentro del cuadrante es aproximado.'}</p>
+ ${p.t==='z'?inside(p):''}`}
+function inside(z){const r=P.filter(p=>p.t!=='z'&&p.t!=='e'&&p.t!=='v'&&P.filter(q=>q.t==='z').reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a)===z&&Math.hypot(z.x-p.x,z.y-p.y)<1.1);return r.length?`<h3 class="sec">Cerca de aquí</h3><ul class="list">${r.map(rowH).join('')}</ul>`:''}
+$('vF').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id)return select(b.dataset.id);const a=b.dataset.a;if(a==='add'){const id=bv?bv.sel:st.sel;add(id);tab('R')}else if(a==='in')openB(INB[st.sel],st.sel);else if(a==='fly')enter(BY[st.sel]);else if(a==='zoom'){if(walk.on)leave();go({tx:BY[st.sel].x,ty:BY[st.sel].y,r:1.1})}else if(b.dataset.m!=null)mark(bv?bv.sel:st.sel,b.dataset.m)};
+function add(s){const l=st.route[st.route.length-1];if(typeof s==='string'&&l===s)return;st.route.push(s);if(st.name.startsWith('Ejemplo'))st.name='';route()}
+function route(){const L=legs(),n=st.route.length;keep();$('rName').textContent=st.name||(n?'Ruta sin guardar':'Ruta');
+ $('stops').innerHTML=st.route.map((s,i)=>{const p=at(s),l=L[i-1];return `<li>${l?`<span class="leg">${l.dir?`${num(l.d)} cuadros al ${l.dir}`:'En el mismo lugar'}${l.wet?' · <span class="warn">cruza agua: busca puente o lancha</span>':''}</span>`:''}<span class="n">${i+1}</span><button class="nm" data-i="${i}">${esc(p.n)}<small>${esc(p.g)}${p.k?' · peligro '+DANGER[p.k].toLowerCase():''}</small></button><span class="mv"><button data-up="${i}" aria-label="Subir ${esc(p.n)}" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Bajar ${esc(p.n)}" ${i<n-1?'':'disabled'}>↓</button><button data-x="${i}" aria-label="Quitar ${esc(p.n)}">×</button></span></li>`}).join('');
+ $('rSum').textContent=n<2?(n?'Agrega otra parada para ver el trazo.':'Todavía no hay paradas.'):`${n} paradas, ${num(L.reduce((a,l)=>a+l.d,0))} cuadros en línea recta.`;
+ $('bFly').disabled=n<2;for(const b of ['bUndo','bCopy','bClear'])$(b).disabled=!n;if(n<2)fly=null;dirty=true;snap()}
+$('stops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,r=st.route;if(d.i){const s=r[d.i];return typeof s==='string'?select(s):focus(s,3)}
+ const i=+(d.up??d.dn??d.x);if(d.x)r.splice(i,1);else{const j=d.up?i-1:i+1;[r[i],r[j]]=[r[j],r[i]]}if(st.name.startsWith('Ejemplo'))st.name='';route()};
+$('bPlot').onclick=()=>{st.plot=!st.plot;$('bPlot').setAttribute('aria-pressed',st.plot);$('bPlot').textContent=st.plot?'Terminar trazo':'Trazar en el mapa';ov.classList.toggle('plot',st.plot);if(st.plot&&st.name.startsWith('Ejemplo')){st.route=[];st.name='';route()}hint()};
+$('bUndo').onclick=()=>{st.route.pop();if(st.name.startsWith('Ejemplo'))st.name='';route()};
+$('bClear').onclick=()=>{st.route=[];st.name='';$('nom').value='';route()};
+$('bCopy').onclick=()=>{const t=st.route.map((s,i)=>{const p=at(s);return `${i+1}. ${p.g} ${p.n}`}).join('\n');navigator.clipboard?.writeText(t).then(()=>say('Ruta copiada.'),()=>say('El navegador no dejó copiar.'))};
+let sayT;const say=t=>{$('sv').textContent=t;clearTimeout(sayT);sayT=setTimeout(where,5000)};
+const where=()=>$('sv').textContent=canLS?'Tus rutas y marcas se guardan solo en este navegador; nadie más las ve.':'Este navegador no deja guardar aquí: tus rutas se pierden al cerrar la página. Usa Copiar para llevártelas.';
+function savedList(){$('saved').innerHTML=saved.map(r=>`<li style="display:grid;grid-template-columns:minmax(0,1fr) auto"><button class="row" data-l="${esc(r.id)}" style="grid-template-columns:minmax(0,1fr)"><span><b>${esc(r.nombre)}</b><small>${r.paradas.length} paradas</small></span></button><button data-b="${esc(r.id)}" style="border:0;background:none" aria-label="Borrar ${esc(r.nombre)}">Borrar</button></li>`).join('')}
+$('fSave').onsubmit=e=>{e.preventDefault();const n=$('nom').value.trim();if(!st.route.length)return say('Primero agrega paradas.');if(!n){$('nom').focus();return say('Ponle un nombre a la ruta.')}
+ const old=saved.find(r=>r.nombre===n),o={id:old?old.id:'r'+Date.now().toString(36),nombre:n,paradas:JSON.parse(JSON.stringify(st.route))};st.name=n;
+ if(db)db.doc('rutas/'+o.id).set({nombre:n,paradas:o.paradas}).then(()=>say('Guardada.'),()=>say('No se pudo guardar. Inténtalo otra vez.'));else{saved=saved.filter(r=>r.id!==o.id).concat(o);LS.set('rutas',saved);savedList();say(canLS?'Guardada en este navegador.':'Guardada hasta que cierres la página.')}route()};
+$('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.l||b.dataset.b,r=saved.find(q=>q.id===id);if(!r)return;
+ if(b.dataset.l){st.route=r.paradas.filter(okStop).map(s=>typeof s==='string'?s:{x:s.x,y:s.y});st.name=r.nombre;$('nom').value=r.nombre;route();frame()}
+ else if(b.dataset.ok){if(db)db.doc('rutas/'+id).delete().catch(()=>say('No se pudo borrar.'));else{saved=saved.filter(q=>q.id!==id);LS.set('rutas',saved);savedList()}}
+ else{b.dataset.ok=1;b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar'}},3500)}};
+function mark(id,v){if(db){const d=db.doc('marcas/'+id);(v?d.set({estado:v}):d.delete()).catch(()=>{$('hint').textContent='No se pudo guardar la marca. Inténtalo otra vez.'})}
+ if(v)marks={...marks,[id]:v};else{marks={...marks};delete marks[id]}if(!db)LS.set('marcas',marks);card();list();dirty=true}
+function frame(){if(bv)closeB();if(walk.on)leave();const a=st.route.map(at);if(!a.length)return;const x=a.map(p=>p.x),y=a.map(p=>p.y),x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);go({tx:(x0+x1)/2,ty:(y0+y1)/2,r:Math.max(4,Math.max((x1-x0)/Math.min(1.4,W/H),y1-y0)*2.1+1.5),ph:.95,th:0})}
+$('bIn').onclick=()=>zoomAt(W/2,H/2,.75);$('bOut').onclick=()=>go({r:goal.r/.75});$('bTop').onclick=()=>go({ph:1.553,th:0});$('bHome').onclick=()=>go(home());
+$('bInfo').onclick=()=>$('info').showModal();$('bInfoX').onclick=()=>$('info').close();
+
+/* PUNTERO */
+const ptr=new Map();let moved=0,pin=0,pan=false;
+const xy=e=>{const r=ov.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+const hitAt=(x,y,r=touch?24:16)=>{let b=null,d=r;for(const o of hits){const q=Math.min(Math.hypot(o.b[0]-x,o.b[1]-y),Math.hypot(o.a[0]-x,o.a[1]-y)+7);if(q<d){d=q;b=o}}return b};
+const shift=(dx,dy)=>{const k=cam.r/B.k,s=Math.sin(goal.th),c=Math.cos(goal.th),v=dy*k/Math.max(.45,Math.sin(cam.ph));go({tx:goal.tx-dx*k*c-v*s,ty:goal.ty+dx*k*s-v*c})};
+ov.oncontextmenu=e=>e.preventDefault();
+ov.onpointerdown=e=>{ov.setPointerCapture?.(e.pointerId);ptr.set(e.pointerId,xy(e));if(ptr.size===1){moved=0;pan=e.button===2||e.shiftKey||e.button===1}else moved=99;pin=0;ov.classList.add('drag')};
+ov.onpointermove=e=>{const p=xy(e),o=ptr.get(e.pointerId);if(!o){const h=hitAt(...p);const n=h?h.p:null,f=!h&&!bv&&!walk.on&&!st.plot&&goal.r<9?bAt(pickB(...p))||null:null;if(n!==hover||f!==hb){hover=n;hb=f;dirty=true;ov.classList.toggle('hit',!!(n||f))}return}
+ const dx=p[0]-o[0],dy=p[1]-o[1];moved+=Math.hypot(dx,dy);ptr.set(e.pointerId,p);
+ if(bv){if(moved>4){if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)zoomB((a[0]+b[0])/2,(a[1]+b[1])/2,pin/Math.max(10,d));if(!bv||bv.out)return;pin=d}else if(pan){const e=bv.r/B.k;bv.g2.ox-=dx*e;bv.g2.oy+=dy*e;clB()}else{bv.th-=dx*.007;bv.ph=Math.max(.06,Math.min(1.2,bv.ph+dy*.005))}dirty=true}return}
+ if(walk.on){if(moved>4)look(dx*1.3,dy*1.3);return}
+ if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,pin/Math.max(10,d));pin=d;shift(dx/2,dy/2)}
+ else if(moved>4){if(pan)shift(dx,dy);else{go({ph:goal.ph+dy*.006});goal.th-=dx*.006}}};
+const up=e=>{const was=ptr.delete(e.pointerId);pin=0;if(!ptr.size)ov.classList.remove('drag');if(was&&!ptr.size&&moved<=4&&e.type==='pointerup'&&e.button===0)tap(...xy(e));if(!ptr.size)moved=0};
+ov.onpointerup=up;ov.onpointercancel=up;ov.onpointerleave=()=>{if(hover||hb){hover=hb=null;dirty=true}};
+ov.addEventListener('wheel',e=>{e.preventDefault();const dl=Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?20:1)));if(bv){zoomB(...xy(e),Math.exp(dl*.0026));return}if(walk.on){walk.sp=Math.max(.25,Math.min(4,walk.sp*Math.exp(-e.deltaY*.001)));return}zoomAt(...xy(e),Math.exp(dl*.0026),1)},{passive:false});
+/* el punto bajo el cursor se queda quieto mientras el zoom avanza */
+function zoomAt(x,y,f,wheel){const keepB=B,m=MINZ;B=mapB(goal);const g=ground(x,y);B=keepB;MINZ=m;const r0=goal.r;let q=Math.max(.32,Math.min(24,r0*f))/r0;
+ if(wheel&&f<1&&r0<1.25&&g&&!st.plot){const b=P.filter(p=>p.t==='b').map(p=>{const o=bodyOf(p);return [Math.hypot(o.x-g.x,o.y-g.y)-Math.max(o.w,o.l),p]}).filter(o=>o[0]<.03).sort((a,b)=>a[0]-b[0])[0];if(b)return openB(b[1].id)}
+ if(!g)return go({r:r0*q});
+ const c={...goal,r:r0*q,tx:g.x+(goal.tx-g.x)*q,ty:g.y+(goal.ty-g.y)*q},gh=terr(g.x,g.y);
+ for(let i=0;i<6;i++){c.hy=hyOf(c);B=mapB(c);const d=ray(x,y),t=(gh-B.e[1])/d[1];if(!(t>0)||t>30)break;const ex=g.x-(B.e[0]+d[0]*t+5),ey=g.y-(B.e[2]+d[2]*t+5),l=Math.min(1,.5*c.r/Math.max(1e-6,Math.hypot(ex,ey)));c.tx+=ex*l;c.ty+=ey*l}
+ B=keepB;MINZ=m;go({r:c.r,tx:c.tx,ty:c.ty})}
+function zoomB(x,y,f){if(bv.out)return;const g=bv.g2;if(f>1&&g.r>=bv.r0*1.69)return foldB();const r1=limB(g.r*f),e=(g.r-r1)/B.k;g.ox+=(x-W/2)*e;g.oy-=(y-H/2)*e;if(r1>=bv.r0){g.ox*=.6;g.oy*=.6}g.r=r1;clB();dirty=true}
+const clB=()=>{const g=bv.g2,m=bv.mid+.6;g.ox=Math.max(-2.2,Math.min(2.2,g.ox));g.oy=Math.max(-m,Math.min(m,g.oy))};
+function tap(x,y){if(bv&&bv.out)return;const h=hitAt(x,y);if(bv){if(h){bv.sel=h.p.id;card();dirty=true}return}if(st.plot&&!walk.on){if(h){if(h.more.length&&h.p.id!==st.sel){st.sel=null;st.group=[h.p,...h.more].map(p=>p.id);card();tab('F');return}add(h.p.id)}else{const g=ground(x,y);if(g)add({x:+g.x.toFixed(2),y:+g.y.toFixed(2)})}tab('R');return}
+ if(!h){const b=!walk.on&&bAt(pickB(x,y));if(b)openB(b.id);return}if(h.more.length&&!walk.on){const g=new Set([h.p,...h.more].map(p=>p.t==='b'?p.id:INB[p.id]));if(g.size===1&&[...g][0])return openB([...g][0],h.p.t==='d'?h.p.id:null)}if(h.more.length){st.sel=null;st.group=[h.p,...h.more].map(p=>p.id);if(!walk.on)focus(h.p,Math.max(2,goal.r*.6));card();tab('F')}else select(h.p.id,false)}
+ov.ondblclick=e=>{if(bv||walk.on||st.plot)return;zoomAt(...xy(e),.4)};
+ov.onkeydown=e=>{if(walk.on||bv)return;const s=60,k={ArrowLeft:()=>shift(s,0),ArrowRight:()=>shift(-s,0),ArrowUp:()=>shift(0,s),ArrowDown:()=>shift(0,-s),'+':()=>$('bIn').click(),'=':()=>$('bIn').click(),'-':()=>$('bOut').click(),q:()=>go({ph:goal.ph,th:goal.th-.3}),e:()=>go({ph:goal.ph,th:goal.th+.3})}[e.key];if(k){e.preventDefault();k()}};
+
+/* ARRANQUE */
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({route:st.route,name:st.name,on:st.on,pend:st.pend,tab:st.tab,sel:st.sel,goal:{...goal},nom:$('nom').value}));
+function start(d){d=d||{};const b=LS.get('borrador',null),src=d.route?d:b&&Array.isArray(b.route)?b:null;
+ if(src){st.route=src.route.filter(okStop);st.name=String(src.name||'')}else{st.route=EX.slice();st.name='Ejemplo: capataz y armería de Cheongun'}
+ if(d.on)Object.assign(st.on,d.on);st.pend=!!d.pend;st.sel=BY[d.sel]?d.sel:null;$('nom').value=d.nom||'';
+ marks=LS.get('marcas',{});saved=LS.get('rutas',[]);
+ scene();size();Object.assign(goal,home());Object.assign(cam,goal);if(!still&&!d.goal){cam.r*=1.5;cam.th=-.9;cam.ph=.35}if(d.goal)Object.assign(goal,d.goal);
+ chips();list();card();savedList();route();where();hint();tab('ARF'.includes(d.tab)&&d.tab?d.tab:'A');
+ if(!gl3)hint('Tu navegador no pudo abrir el 3D. Las marcas, la lista y las rutas sí funcionan.');
+ new ResizeObserver(size).observe($('stage'));document.fonts?.ready.then(()=>{dirty=true});requestAnimationFrame(tick);}
+window.__t={foldB,zoomAt,zoomB,bodyOf,bAt,pickB,ground,basis,get B(){return B},walk,enter,leave,openB,closeB,flyFree,I,INB,FP,BY,get bv(){return bv},get world(){return WORLD},gl:()=>gl3,st,cam,goal,draw,at,legs,proj,tap,go,select,frame,get hits(){return hits},P,water,sd,BOUND,hgt};
+const boot=d=>setTimeout(()=>start(d),40);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
